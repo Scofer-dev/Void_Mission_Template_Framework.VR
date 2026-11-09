@@ -103,6 +103,9 @@ class CfgFunctions {
             class safeStartInit {
                 file = "safeStart\fnc_safeStartInit.sqf";
             };
+            class safeStartBounce {
+                file = "safeStart\fnc_safeStartBounce.sqf";
+            };
         };
         class medical {
             class medicalNotification {
