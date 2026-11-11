@@ -7,13 +7,15 @@ Description:
 Execution:
 	- Local: Yes
 	- Server: No
-	- Global: No
+	- Global: Yes
 
 Parameters:
-    0: Player Unit <Object>
+    N/A
 
 Example:
-	[_playerUnit] remoteExec ["VMF_fnc_safeStartInit",_playerUnit];
+	call VMF_fnc_safeStartInit;
+	
+	[] remoteExec ["VMF_fnc_safeStartInit",_playerUnit];
 
 Returns:
     Nothing
