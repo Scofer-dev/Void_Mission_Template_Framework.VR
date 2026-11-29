@@ -1,19 +1,7 @@
-/*
-Author:
-    Solskii
+// Configure inventory kits and match them to Eden slot descriptions.
+// Author: Solskii
 
-Description:
-    Generic VMF inventory swap configuration. Equip named template units with
-    any desired equipment, or replace their source names with full loadout arrays.
-
-Execution:
-    Every machine; CfgFunctions preInit = 1.
-
-Configuration:
-    Kits: [role key, template unit variable name OR getUnitLoadout array, display name].
-    Roles: [lowercase player slot description, role key]. @group suffixes are ignored.
-    Keep default role mapped to a configured kit. Edit examples for your mission.
----------------------------------------------------------------------------- */
+// Each kit uses a role key, a named template unit or getUnitLoadout array, and an optional display name.
 missionNamespace setVariable ["VMF_invSwapKits", [
     ["rifleman", "kit_rifleman", "Rifleman"],
     ["team_leader", "kit_team_leader", "Team Leader"],
@@ -24,6 +12,7 @@ missionNamespace setVariable ["VMF_invSwapKits", [
     ["antitank", "kit_antitank", "AT Rifleman"]
 ]];
 
+// Map lowercase slot descriptions to kit roles. The matcher ignores the @group suffix.
 missionNamespace setVariable ["VMF_invSwapRoles", [
     ["rifleman", "rifleman"],
     ["team leader", "team_leader"], ["fireteam leader", "team_leader"], ["ftl", "team_leader"],
@@ -34,4 +23,5 @@ missionNamespace setVariable ["VMF_invSwapRoles", [
     ["at rifleman", "antitank"], ["rifleman (at)", "antitank"]
 ]];
 
+// Choose a configured kit for unmatched slots.
 missionNamespace setVariable ["VMF_invSwapDefaultRole", "rifleman"];

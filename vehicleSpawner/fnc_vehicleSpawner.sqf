@@ -1,10 +1,6 @@
-// Register one terminal or an array of terminals on the server, after defining the pool.
-// [terminal(s), pool, optional pad, action condition, server access condition]
-// The fourth argument runs on the client and may use player, uiNamespace, _this, or _target.
-// The optional fifth argument runs on the server with _this = caller and _target = terminal.
-// It defaults to true, or to the fourth argument when that is a simple boolean.
-// Example: [sign, "Vehicles", pad, {leader player == player}, {leader _this == _this}]
-//   call VMF_fnc_vehicleSpawner;
+// Register garage terminals with optional client action and server access conditions.
+// [sign, "Vehicles", pad, {leader player == player}, {leader _this == _this}] call VMF_fnc_vehicleSpawner;
+
 if (!isServer || {isRemoteExecuted && {remoteExecutedOwner != 2}}) exitWith {};
 params [
     ["_terminals", objNull, [objNull, []]],
@@ -21,6 +17,7 @@ if (_pool isEqualTo []) exitWith {
 };
 if (_terminals isEqualType objNull) then {_terminals = [_terminals]};
 
+// A boolean action condition also controls server access unless overridden.
 if (count _this < 5 && {_condition isEqualType true}) then {_access = _condition};
 private _asCode = {
     if (_this isEqualType {}) exitWith {_this};
@@ -28,7 +25,7 @@ private _asCode = {
 };
 private _conditionCode = _condition call _asCode;
 private _accessCode = _access call _asCode;
-// Only menu/preview fields leave the server. No mission-authored init callbacks.
+// Keep mission-authored init callbacks on the server.
 private _catalog = _pool apply {
     private _row = +_x;
     _row set [10, []];

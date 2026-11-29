@@ -1,10 +1,6 @@
-/*
-    Issue a radio on the owning client. Existing callers can still restrict it by
-    unit class and issue one missing radio of that model per life. Signals passes
-    true as the third argument to allow spares, including another of the same model.
-*/
+// Signals can issue spare radios. Other callers can request one missing radio per model and life.
 if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
-// Keep the allowance check, inventory grant, and debit together if called from scheduled code.
+// Check and debit the spare allowance without suspending.
 if (canSuspend) exitWith {isNil {_this call VMF_fnc_addRadio}};
 params [["_radioType", "ACRE_PRC343", [""]], ["_unitTypes", [], [[]]], ["_allowSpares", false, [true]]];
 if (!hasInterface || {isNull player} || {!alive player} || {!local player} || {playerSide == sideLogic}) exitWith {};
@@ -35,7 +31,6 @@ if (_allowSpares) then {
     if (_remaining > 0) then {
         _unit setVariable ["VMF_diaryRadiosLeft", _remaining - 1, true];
     };
-    // Send a single receipt to the requester and the logged-in session admin.
     if (isMultiplayer && {!isServer}) then {
         [_unit, _radioType] remoteExecCall ["VMF_fnc_reportRadioIssue", 2, false];
     } else {

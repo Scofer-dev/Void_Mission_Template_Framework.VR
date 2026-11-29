@@ -1,26 +1,6 @@
-/* ----------------------------------------------------------------------------
-Function: VMF_fnc_callEventDialog
+// Let Zeus select and confirm a registered event.
+// Author: Scofer
 
-Description:
-    Opens the dialog for selecting which event to execute for the local player
-
-Execution:
-    - Client: Yes
-    - Server: No
-    - Global: No
-
-Parameters:
-    N/A
-
-Example:
-    call VMF_fnc_callEventDialog;
-
-Returns:
-    Nothing
-
-Author:
-    Scofer
----------------------------------------------------------------------------- */
 if (!hasInterface) exitWith {};
 
 private _events = missionNamespace getVariable ["VMF_eventSystemArray", []];

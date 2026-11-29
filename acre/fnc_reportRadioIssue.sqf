@@ -1,4 +1,4 @@
-// Client -> server: [unit, ACRE base class]. Server -> requester and logged-in admins: message text.
+// The server receives [unit, radio class]. The requester and logged-in admins receive the message.
 if (!isServer) exitWith {
     if (hasInterface && {isRemoteExecuted} && {remoteExecutedOwner == 2} && {_this isEqualType ""}) then {
         systemChat _this;
@@ -21,7 +21,7 @@ private _model = switch (_radioType) do {
     default {getText (configFile >> "CfgWeapons" >> _radioType >> "displayName")};
 };
 private _text = format ["%1 took an extra %2.", name _unit, _model];
-if (hasInterface) then {systemChat _text}; // Local host, including Eden preview.
+if (hasInterface) then {systemChat _text};
 if (!isMultiplayer) exitWith {};
 private _recipients = [];
 private _requester = owner _unit;

@@ -1,5 +1,4 @@
-// Run on the inventory owner after distributing a complete kit. Only add missing
-// PRC-148s. A regular Take/Put event never replenishes an already issued kit.
+// Issue missing command radios when the owner receives a kit.
 params [["_unit", objNull, [objNull]]];
 if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {false};
 if (isNull _unit || {!local _unit} || {!alive _unit}) exitWith {false};
@@ -14,8 +13,7 @@ private _plan = [group _unit] call VMF_fnc_radioPlan;
 private _needed = count ([_unit, _plan] call VMF_fnc_commandRadioChannels);
 if (_needed == 0) exitWith {_unit setVariable ["VMF_commandIssueCount", 0]; true};
 
-// Read each worn container directly. Count base radios and converted ACRE IDs.
-// Do not count a radio in a vehicle rack or a headset connected to someone else.
+// Count carried PRC-148s, including sets already assigned an ACRE ID.
 private _carried = 0;
 {
     if (!isNull _x) then {

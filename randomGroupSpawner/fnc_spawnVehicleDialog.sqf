@@ -1,28 +1,6 @@
-/* ----------------------------------------------------------------------------
-Function: RGS_fnc_spawnVehicleDialog
+// Open the Zeus vehicle, side, and passenger-group selector at the module position.
+// Author: Scofer
 
-Description:
-	Creates dialog for Spawn Vehicle Zeus module using ZEN framework.
-
-Execution:
-	- Client: Yes
-	- Server: No
-	- Global: No
-
-Parameters:
-	0: Module Position <Array>
-
-Example:
-	[
-        [1000,1000,0]
-    ] call RGS_fnc_spawnVehicleDialog;
-	
-Returns:
-    Nothing
-
-Author:
-    Scofer
----------------------------------------------------------------------------- */
 if !(hasInterface) exitWith {};
 
 if (isNull (getAssignedCuratorLogic player)) exitWith {};
@@ -47,7 +25,6 @@ if (RGS_vehiclePoolArray isEqualTo []) exitWith {
     _prettyValues append [[(_x select 0) + " (" + str(_x select 1) + " Defined)"]];
 } forEach RGS_vehiclePoolArray;
 
-
 [
     "Spawn Vehicle",
     [
@@ -62,9 +39,9 @@ if (RGS_vehiclePoolArray isEqualTo []) exitWith {
         ],
         [
             "COMBO",
-            ["Vehicle Side","Side the vehicle will spawn as"],
+            ["Vehicle Side", "Side the vehicle will spawn as"],
             [
-                ["WEST","EAST","INDEPENDENT","CIV"],
+                ["WEST", "EAST", "INDEPENDENT", "CIV"],
                 [
                     [
                         "BLUFOR",
@@ -92,7 +69,7 @@ if (RGS_vehiclePoolArray isEqualTo []) exitWith {
         ],
         [
             "CHECKBOX",
-            ["Separate Passengers","Separate passengers into their own group"],
+            ["Separate Passengers", "Separate passengers into their own group"],
             true
         ]
     ],
@@ -111,8 +88,8 @@ if (RGS_vehiclePoolArray isEqualTo []) exitWith {
         };
 
         private _spawnPos = (_this select 1) select 0;
-        
-        [_poolName,_side,_separatePassengers,_spawnPos] spawn RGS_fnc_spawnVehicle;
+
+        [_poolName, _side, _separatePassengers, _spawnPos] spawn RGS_fnc_spawnVehicle;
     },
     {},
     [_spawnPos]

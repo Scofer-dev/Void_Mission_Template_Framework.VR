@@ -1,34 +1,15 @@
-/* ----------------------------------------------------------------------------
-Function: VMF_fnc_removeEvent
+// Remove a named Zeus event on the server.
+// Author: Scofer
+// Example: ["Announcement"] call VMF_fnc_removeEvent;
 
-Description:
-    Removes an existing event from the list of possible events to call
-
-Execution:
-    - Client: No
-    - Server: Yes
-    - Global: No
-
-Parameters:
-    0: Event Name (String)
-
-Example:
-    ["Event One"] call VMF_fnc_removeEvent;
-
-Returns:
-    Nothing
-
-Author:
-    Scofer
----------------------------------------------------------------------------- */
 if !(call VMF_fnc_eventManagerAllowed) exitWith {};
 
 params [
-	["_eventName","",[""]]
+    ["_eventName", "", [""]]
 ];
 
 if (_eventName == "") exitWith {
-	["No event name given to VMF_fnc_removeEvent"] call BIS_fnc_error;
+    ["No event name given to VMF_fnc_removeEvent"] call BIS_fnc_error;
 };
 
 isNil {

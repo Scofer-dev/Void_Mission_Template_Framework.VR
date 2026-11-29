@@ -1,4 +1,4 @@
-// Registration/removal runs on the server. Remote clients must own an assigned curator.
+// Allow event management by the server or an assigned curator.
 if (!isServer || {isRemoteExecutedJIP}) exitWith {false};
 if (!isRemoteExecuted || {remoteExecutedOwner == 2}) exitWith {true};
 private _sender = remoteExecutedOwner;

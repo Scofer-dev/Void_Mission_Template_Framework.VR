@@ -12,7 +12,6 @@ if (isNull _target || {!isPlayer _target} || {!(_target isKindOf "CAManBase")} |
     ["VMF_resync_zeusStatus", ["Target", "Select a connected player character."], _curator] call CBA_fnc_targetEvent;
 };
 
-// Let the owner decide whether their character is conscious or even still alive.
 if (isMultiplayer) then {
     [_curator, _target] remoteExecCall ["VMF_resync_fnc_receiveZeus", _target];
 } else {

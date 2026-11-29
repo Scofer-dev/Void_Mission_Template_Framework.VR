@@ -1,4 +1,4 @@
-// Register presets on all machines. Only the owning client selects channels on carried radios.
+// Register presets on every machine and tune carried radios on their owner.
 if (isNil "acre_api_fnc_setRadioChannel" || {isNil "CBA_fnc_addPlayerEventHandler"}) exitWith {};
 if !(call VMF_fnc_radioPresets) exitWith {diag_log "[VMF Radios] ACRE did not register the required presets."};
 if (!hasInterface) exitWith {};
@@ -20,7 +20,7 @@ VMF_fnc_queueRadioTuning = {
         VMF_radioSideIndex = _sideIndex;
     };
 
-    // Allow the native Eden setup to finish after the last pending ID arrives.
+    // Restart the settling period after an inventory change.
     VMF_radioSettleFrame = -1;
     VMF_radioSetupDeadline = diag_tickTime + 30;
     if (VMF_radioWorker >= 0) exitWith {};

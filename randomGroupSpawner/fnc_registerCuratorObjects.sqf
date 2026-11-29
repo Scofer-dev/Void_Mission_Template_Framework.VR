@@ -1,4 +1,4 @@
-// Keep the Zeus-spawned AI local to its creator. Only the server can grant editability.
+// Register Zeus-spawned units for editing on the server while preserving AI locality.
 params [["_objects", [], [[]]]];
 if (_objects isEqualTo [] || {isRemoteExecutedJIP}) exitWith {};
 

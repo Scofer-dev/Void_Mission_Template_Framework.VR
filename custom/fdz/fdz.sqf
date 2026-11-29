@@ -1,18 +1,6 @@
-/*
-    Forward Deployment Zone (FDZ) v0.6.1, Arma 3 2.14+
-    Run on EVERY machine from init.sqf:
-        [] execVM "custom\fdz\fdz.sqf";
-    For a custom function whitelist, merge custom\fdz\fdz_remoteExec.hpp into its CfgRemoteExec/Functions.
-    Close deployment ON THE SERVER:
-        missionNamespace setVariable ["FDZ_enabled", false, true];
-    Restart the mission after updating. Do not hot-reload an older FDZ version.
+// Start forward deployment on each machine after loading fdz_config.sqf.
+// See README.md for Eden setup, remote execution, and closing deployment.
 
-    VMF integration: configuration is in custom\fdz\fdz_config.sqf. Deployment also
-    requires VMF Safe Start to be active, the mission not to be live, and at
-    least one valid configured area. Set FDZ_systemEnabled = false in the
-    configuration before mission startup to skip the entire FDZ system.
-    Outside VMF, the phase-variable defaults preserve standalone behavior.
-*/
 if (!(missionNamespace getVariable ["FDZ_systemEnabled", true])) exitWith {};
 if (missionNamespace getVariable ["FDZ_initialized", false]) exitWith {};
 FDZ_initialized = true;
@@ -89,7 +77,7 @@ FDZ_fnc_actionAvailable = compileFinal {
     && {serverTime >= (_unit getVariable ["FDZ_nextAllowedAt", 0])}
     && {serverTime >= ((vehicle _unit) getVariable ["FDZ_nextAllowedAt", 0])}
 };
-// Resolve names on the server. Trigger activation conditions do not matter.
+// Resolve area markers and named triggers on the server.
 FDZ_fnc_resolveAreas = compileFinal {
     private _areas = [];
     params ["_groupSide"];
@@ -135,8 +123,7 @@ FDZ_fnc_resolveAreas = compileFinal {
     _areas
 };
 
-// Publish the server's area check for player clients, headless clients and JIP.
-// Use side-name strings so even server-only triggers govern JIP action visibility.
+// Publish side names so joining clients can use server-only triggers.
 FDZ_fnc_refreshAreaAvailability = compileFinal {
     if (!isServer) exitWith {};
     private _sides = [west, east, independent, civilian] select {
@@ -150,14 +137,11 @@ FDZ_fnc_refreshAreaAvailability = compileFinal {
 
 FDZ_fnc_inAllowedArea = compileFinal {
     params ["_pos", "_areas"];
-    // Two coordinates intentionally ignore trigger height.
     private _xy = [_pos select 0, _pos select 1];
     ({_xy inArea _x} count _areas) > 0
 };
 
-// Validate the same manifest before planning, before each owner move and at
-// server confirmation. Seat changes within one vehicle are allowed; boarding,
-// disembarking, deaths or group changes invalidate that placement.
+// Revalidate the original group and occupants at each step. Seat changes within a vehicle are allowed.
 FDZ_fnc_entityProblem = compileFinal {
     params ["_entity", "_group", "_members", "_occupants"];
     if (isNull _entity) exitWith {"REMOVED"};
@@ -188,8 +172,7 @@ FDZ_fnc_atDestination = compileFinal {
     abs ((getPosATL _entity select 2) - (_pos select 2)) < 2
 };
 
-// Server-only placement geometry. Padded bounds also account for long hulls
-// and off-centre model origins, instead of using infantry-sized clearance.
+// Padded bounds cover long hulls and off-center model origins.
 FDZ_fnc_footprint = compileFinal {
     params ["_entity"];
     if (_entity isKindOf "CAManBase") exitWith {[0, 0, FDZ_clearance, 0]};
@@ -208,8 +191,7 @@ FDZ_fnc_positionProblem = compileFinal {
     private _boat = _kind == "BOAT";
     private _samples = [+_pos];
     if (_kind != "FOOT") then {
-        // Sample the padded hull at no more than three-metre intervals,
-        // including every corner, to reject shores and zone-edge overlaps.
+        // Sample the entire hull, including its corners, at intervals of up to three meters.
         private _nx = ceil (2 * _halfWidth / 3) max 1;
         private _ny = ceil (2 * _halfLength / 3) max 1;
         for "_ix" from 0 to _nx do {
@@ -231,8 +213,7 @@ FDZ_fnc_positionProblem = compileFinal {
     if ((_samples findIf {!([_x, _areas] call FDZ_fnc_inAllowedArea)}) >= 0) exitWith {
         "FDZ: Part of your formation or a vehicle would be outside the deployment zone. Click farther inside the zone."
     };
-    // A shared vehicle may bring another group's passengers. Its full footprint
-    // must also fit a permitted zone for every other side aboard.
+    // The entire vehicle must fit inside a permitted zone for every side aboard.
     private _otherSides = [];
     { _otherSides pushBackUnique (side (group _x)); } forEach _occupants;
     if (((_otherSides - [side _group]) findIf {
@@ -275,13 +256,12 @@ FDZ_fnc_positionProblem = compileFinal {
     ""
 };
 
-
 FDZ_fnc_ready = compileFinal {
     if (!isServer) exitWith {};
     params [["_machine", -1, [0]], ["_version", "", [""]]];
     if (_machine <= 2 || {_version != FDZ_version} || {!([_machine] call FDZ_fnc_validSender)}) exitWith {};
     FDZ_readyOwners pushBackUnique _machine;
-    // A repeated registration may mean the previous acknowledgment never arrived.
+    // Acknowledge retries in case the first reply was lost.
     [FDZ_version] remoteExecCall ["FDZ_fnc_confirmReady", _machine, false];
 };
 FDZ_fnc_confirmReady = compileFinal {
@@ -371,7 +351,6 @@ FDZ_fnc_placeBatch = compileFinal {
             };
             private _atPosition = [_unit, _pos, _tolerance] call FDZ_fnc_atDestination;
             private _placed = true;
-            // Repeated delivery is harmless if the same placement already arrived.
             if ((_unit getVariable ["FDZ_appliedTicket", -1]) != _ticket || {!_atPosition}) then {
                 if (_onFoot && {!isPlayer _unit}) then {
                     doStop _unit;
@@ -382,10 +361,7 @@ FDZ_fnc_placeBatch = compileFinal {
                 if (_onFoot) then {
                     _unit setPosATL _pos;
                 } else {
-                    // Move the vehicle on its current owner. Occupants keep their
-                    // seats; never setPos a mounted soldier separately.
-                    // The server checked this exact footprint. CAN_COLLIDE avoids
-                    // silently searching for a different, possibly out-of-zone spot.
+                    // Move the vehicle with its occupants to the exact position the server checked.
                     _unit setAngularVelocity [0, 0, 0];
                     _placed = _unit setVehiclePosition [_pos, [], 0, "CAN_COLLIDE"];
                 };
@@ -441,8 +417,7 @@ FDZ_fnc_requestDeploy = compileFinal {
     _members = [_caller] + (_members - [_caller]);
     private _entities = [];
     { _entities pushBackUnique (vehicle _x); } forEach _members;
-    // Deduplicate occupied vehicles, but keep the squad members and all other
-    // occupants in the manifest. Shared transports are locked across groups.
+    // Lock shared transports and their occupants across groups.
     private _manifests = [];
     private _subjects = +_entities;
     private _failure = "";
@@ -503,7 +478,6 @@ FDZ_fnc_requestDeploy = compileFinal {
         _plan pushBack [_unit, _pos, _direction, 0, 0, 0, -1, "", -1, _entityMembers, _occupants, _footprint];
     } forEach _entities;
 
-
     if (_failure != "") exitWith {[_failure] call _reject;};
     if (!([_caller] call FDZ_fnc_canDeploy)) exitWith {["FDZ: Deployment is now closed."] call _reject;};
     FDZ_serial = FDZ_serial + 1;
@@ -516,8 +490,7 @@ FDZ_fnc_requestDeploy = compileFinal {
     {_x setVariable ["FDZ_activeTicket", _ticket, true];} forEach _subjects;
     // Job: ticket, caller, group, request ID, entries, deadline, finished, locked objects.
     // Entry: entity, target (ATL on land, water surface for boats), direction,
-    // state, attempts, next-send, sent-owner, reason, ack-time, squad members,
-    // living occupants, footprint. Vehicles appear only once, regardless of crew size.
+    // state, attempts, next-send, sent-owner, reason, ack-time, squad members, living occupants, footprint.
     // State: 0 waiting, 1 owner acknowledged, 2 server confirmed, 3 failed.
     FDZ_jobs pushBack [_ticket, _caller, _group, _request, _plan, _deadline, false, _subjects];
     [_caller, "", _request, false] call FDZ_fnc_reply;
@@ -552,7 +525,6 @@ FDZ_fnc_finishJob = compileFinal {
     FDZ_reserved = FDZ_reserved select {(_x select 0) != _ticket};
     _job set [6, true];
     if (_failed isEqualTo []) then {
-        // Complete the request silently so the action can return after cooldown.
         [_caller, "", _request, true] call FDZ_fnc_reply;
     } else {
         private _names = _failed apply {
@@ -671,7 +643,7 @@ if (isServer) then {
     }];
     missionNamespace setVariable ["FDZ_enabled", missionNamespace getVariable ["FDZ_enabled", true], true];
 } else {
-    // Joining players and headless clients retry until this server confirms registration.
+    // Both player and headless clients register with the server.
     FDZ_readyConfirmed = false;
     [] spawn {
         while {!FDZ_readyConfirmed && {!(missionNamespace getVariable ["VMF_missionLive", false])}} do {
@@ -723,7 +695,7 @@ FDZ_fnc_openDeploymentMap = compileFinal {
         FDZ_pendingRequest = FDZ_requestSerial;
         FDZ_pendingUnit = player;
         if (isServer) then {
-            // Keep hosted/singleplayer validation in the unscheduled environment.
+            // Hosted and single-player validation must also run unscheduled.
             isNil {[player, _pos, FDZ_pendingRequest] call FDZ_fnc_requestDeploy;};
         } else {
             [player, _pos, FDZ_pendingRequest] remoteExecCall ["FDZ_fnc_requestDeploy", 2, false];
@@ -747,7 +719,7 @@ FDZ_fnc_openDeploymentMap = compileFinal {
     while {!(missionNamespace getVariable ["VMF_missionLive", false])} do {
         private _eligible = [player] call FDZ_fnc_canDeploy;
         if (FDZ_pending && {FDZ_pendingUnit != player}) then {
-            // Respawn/team switch cannot leave the new player object waiting on an old reply.
+            // Discard the previous character's pending request.
             FDZ_pending = false;
             FDZ_pendingRequest = -1;
         };
@@ -771,7 +743,7 @@ FDZ_fnc_openDeploymentMap = compileFinal {
                 "<t color='#FFAA00'>FDZ</t>",
                 {call FDZ_fnc_openDeploymentMap;},
                 nil, 1000, false, true, "",
-                // _target becomes the vehicle when mounted; _this is still the player.
+                // When mounted, _target is the vehicle and _this is the player.
                 "_this == player && {[_this] call FDZ_fnc_actionAvailable} && {!FDZ_selecting} && {!FDZ_pending}",
                 50, false
             ];

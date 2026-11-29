@@ -1,5 +1,4 @@
-// A playable Eden group can have no runtime group if every slot is vacant with AI disabled.
-// Read its callsign as data. A slot description such as "Squad Leader@Alpha" is a fallback.
+// Resolve vacant groups from their Eden callsign or the @Group suffix in a slot description.
 params ["_entry", "_side"];
 private _label = "";
 {
@@ -19,6 +18,6 @@ private _slotLabel = "";
     };
     _roles pushBack _role;
 } forEach ("getText (_x >> 'dataType') == 'Object'" configClasses (_entry >> "Entities"));
-_label = [grpNull, _label, _roles, _slotLabel] call VOID_fnc_rosterGroupLabel;
+_label = [grpNull, _label, _roles, _slotLabel] call VMF_fnc_rosterGroupLabel;
 if (_label == "") then {_label = format ["Group %1", getNumber (_entry >> "id")]};
 [grpNull, _label, _side, _roles] call VMF_fnc_radioPlan
