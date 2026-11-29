@@ -6,15 +6,10 @@ if (FDZ_systemEnabled) then {
     [] execVM "custom\fdz\fdz.sqf";
 };
 
-player setSpeaker "NoVoice";
-
-// JIP-able Briefing and Platoon Roster
-if (!isDedicated) then {
-      waitUntil {!isNull player}; // waitUntil the player variable exists
-
-      // Briefing	  
-      [] execVM "briefing.sqf";
-                                          
-      // Platoon Roster Creater
-      [0,false,false,"ColorWEST","'#0066CC'"] execVM "roster.sqf";
+// Players launch the roster with their initial kit in initPlayerLocal.sqf.
+if (isDedicated) then {[] execVM "roster.sqf";};
+if (hasInterface) then {
+    waitUntil {!isNull player};
+    player setSpeaker "NoVoice";
+    [] execVM "briefing.sqf";
 };

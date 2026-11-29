@@ -38,13 +38,13 @@ if (missionNamespace getVariable ["VMF_groupBFT_active",false]) exitWith {};
 missionNamespace setVariable ["VMF_groupBFT_active",true];
 
 addMissionEventHandler ["GroupDeleted",{
-	if (missionNamespace setVariable ["VMF_groupBFT_active",true]) then {
+	if (missionNamespace getVariable ["VMF_groupBFT_active",false]) then {
 		params ["_group"];
 
 		private _marker = _group getVariable ["VMF_bftGroupMarker",""];
 
 		if (_marker isNotEqualTo "") then {
-			deleteMarker _marker;
+			deleteMarkerLocal _marker;
 			_group setVariable ["VMF_bftGroupMarker",""];
 		};
 	} else {
@@ -89,7 +89,7 @@ if !(missionNamespace getVariable ["VMF_groupBFT_activeLoop",false]) then {
 							if (missionNamespace getVariable ["VMF_groupBFT_active",true]) then {
 								private _marker = _group getVariable ["VMF_bftGroupMarker",""];
 								if (_marker isNotEqualTo "") then {
-									_marker setMarkerTextLocal _newGroupId;
+									_marker setMarkerTextLocal (([_group] call VMF_fnc_groupMarkerStyle) select 2);
 								};
 							} else {
 								_group removeEventHandler ["GroupIdChanged",_thisEventHandler];
@@ -105,23 +105,20 @@ if !(missionNamespace getVariable ["VMF_groupBFT_activeLoop",false]) then {
 									deleteMarkerLocal _marker;
 								};
 
-								_group setVariable ["VMF_bftGlobalMarker",""];
+								_group setVariable ["VMF_bftGroupMarker",""];
 							} else {
 								_group removeEventHandler ["Empty",_thisEventHandler];
 							};
 						}];
 					};
 
-					private _playerVehicle = objectParent (leader _group);
-					if !(isNull _playerVehicle) then {
-						//If group leader is in a vehicle find out what kind of vehicle it is
-						private _markerType = _playerVehicle call VMF_fnc_vehicleType;
-
-						_marker setMarkerTypeLocal _markerType;
-					} else {
-						//If the group leader isn't in a vehicle default to infantry
-						_marker setMarkerTypeLocal "b_inf";
-					};
+					// Use the roster's callsign/color rules and command symbols. Vehicle
+					// symbols take priority when mounted. Refresh existing markers too.
+					([_group] call VMF_fnc_groupMarkerStyle) params ["_markerType", "_markerColor", "_markerLabel"];
+					_marker setMarkerTypeLocal _markerType;
+					_marker setMarkerShadowLocal false;
+					_marker setMarkerColorLocal _markerColor;
+					_marker setMarkerTextLocal _markerLabel;
 
 					private _unitPositions = [];
 					{

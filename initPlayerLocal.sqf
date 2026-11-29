@@ -1,5 +1,6 @@
 // RESPAWN WITH KIT PLAYERS STARTED WITH
 player setVariable ["VMF_LoadoutStart", getUnitLoadout player];
+if (hasInterface) then {[player, player getVariable "VMF_LoadoutStart"] execVM "roster.sqf";};
 player addEventHandler ["Respawn", {
 	player setUnitLoadout (player getVariable ["VMF_LoadoutStart", []]);	
 }];
