@@ -1,5 +1,5 @@
 // Platoon roster and issued equipment for players and playable AI.
-// Roster by Skippy and Nillers.
+// Original roster by Skippy, adapted for The Void by Nillers.
 
 if (!isServer && {!hasInterface}) exitWith {};
 

@@ -1,7 +1,28 @@
-// Resolve a unit's kit role from its override, slot description, or default role.
-// Author: Solskii
-// Eden unit init: this setVariable ["VMF_invSwapRole", "medic", true];
+/*
+Author:
+    Solskii
 
+Description:
+    Resolves a player role from an explicit unit override, then slot description, then fallback.
+
+Execution:
+    Any machine; call.
+
+Parameters:
+    0: Unit <Object>, default objNull.
+
+Configuration:
+    Set VMF_invSwapRole on the playable unit to override automatic matching.
+    Reads mappings from invSwap/fnc_invSwapConfig.sqf; comparisons use lowercase descriptions.
+
+Examples:
+    [playerUnit] call VMF_fnc_invSwapRole;
+    // Eden unit Init: this setVariable ["VMF_invSwapRole", "medic", true];
+
+Returns:
+    Role key <String>.
+
+---------------------------------------------------------------------------- */
 params [["_unit", objNull, [objNull]]];
 
 private _roles = missionNamespace getVariable ["VMF_invSwapRoles", []];

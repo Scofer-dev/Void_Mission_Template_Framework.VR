@@ -1,6 +1,8 @@
-// Validate the client's terminal selection and reserve its spawn position on the server.
-// Server-side example: [position, direction, definition] call VMF_fnc_spawnVehicle;
-
+/*
+    Clients request a server-registered selection:
+      [caller, terminal, index, camo, freePosition, freeDirection, padRevision]
+    Trusted server scripts may still call [position, direction, definition] locally.
+*/
 if (!isServer) exitWith {};
 private _vehicle = objNull;
 private _vehicleData = [];
@@ -41,7 +43,7 @@ private _reserve = {
             if (_revision != (_state select 1)) exitWith {_error = "The pad changed. Open the terminal and try again."};
             _spawnPos = getPosATL _pad;
             _spawnDir = getDir _pad;
-            private _near = nearestObjects [_pad, ["LandVehicle", "Air", "Ship"], 12];
+            private _near = nearestObjects [_pad, ["LandVehicle","Air","Ship"], 12];
             _previous = _state select 0;
             if !(_previous in _near) then {_previous = objNull};
             if (_near findIf {_x isNotEqualTo _previous || {crew _x isNotEqualTo []}} >= 0) exitWith {
@@ -65,7 +67,7 @@ private _reserve = {
     if (_error != "") exitWith {_error};
 
     // Reserve and check the actual footprint without yielding to another request.
-    _vehicle = createVehicle [_vehicleData select 0, [0, 0, 1000], [], 0, "CAN_COLLIDE"];
+    _vehicle = createVehicle [_vehicleData select 0, [0,0,1000], [], 0, "CAN_COLLIDE"];
     if (isNull _vehicle) exitWith {"Could not create the selected vehicle."};
     _vehicle allowDamage false;
     _vehicle enableSimulationGlobal false;
@@ -108,17 +110,17 @@ if (_error != "" || {isNull _vehicle}) exitWith {
 };
 
 _vehicleData params [
-    ["_vehicleClass", "", [""]],
-    ["_vehicleName", "", [""]],
-    ["_vehicleSeats", [0, 0, 0, 0, 0], [[]]],
-    ["_components", [[], []], [[]]],
-    ["_pylons", [], [[]]],
-    ["_disableNVG", false, [false]],
-    ["_disableThermals", false, [false]],
-    ["_aceParams", [], [[]]],
-    ["_aceCargo", [], [[]]],
-    ["_vehicleCargo", [], [[]]],
-    ["_vehicleInit", [{}, {}], [[]]]
+    ["_vehicleClass","",[""]],
+    ["_vehicleName","",[""]],
+    ["_vehicleSeats",[0,0,0,0,0],[[]]],
+    ["_components",[[],[]],[[]]],
+    ["_pylons",[],[[]]],
+    ["_disableNVG",false,[false]],
+    ["_disableThermals",false,[false]],
+    ["_aceParams",[],[[]]],
+    ["_aceCargo",[],[[]]],
+    ["_vehicleCargo",[],[[]]],
+    ["_vehicleInit",[{},{}],[[]]]
 ];
 
 _components params [
@@ -127,7 +129,7 @@ _components params [
 ];
 
 if (_camo != "") then {_vehicleTextures = [_camo, 1]};
-[_vehicle, _vehicleTextures, _vehicleAnimations] call BIS_fnc_initVehicle;
+[_vehicle,_vehicleTextures,_vehicleAnimations] call BIS_fnc_initVehicle;
 
 _vehicle disableNVGEquipment _disableNVG;
 _vehicle disableTIEquipment _disableThermals;
@@ -138,6 +140,7 @@ _vehicle disableTIEquipment _disableThermals;
     if (_magazine != "" && {_ammo >= 0}) then {_vehicle setAmmoOnPylon [_index, _ammo]};
 } forEach _pylons;
 
+
 _aceParams params [
     "_repairParams",
     "_rearmParams",
@@ -146,43 +149,46 @@ _aceParams params [
 ];
 
 if (_repairParams select 1) then {
-    _vehicle setVariable ["ACE_isRepairVehicle", 1, true];
+    _vehicle setVariable ["ACE_isRepairVehicle",1,true];
 };
 
 if (_rearmParams select 1) then {
-    [_vehicle, _rearmParams select 2, true] call ace_rearm_fnc_makeSource;
+    [_vehicle,_rearmParams select 2,true] call ace_rearm_fnc_makeSource;
 };
 
 if (_refuelParams select 1) then {
-    [_vehicle, _refuelParams select 2] call ace_refuel_fnc_makeSource;
+    [_vehicle,_refuelParams select 2] call ace_refuel_fnc_makeSource;
 };
 
 if (_medicalParams select 1) then {
-    _vehicle setVariable ["ace_medical_isMedicalVehicle", true, true];
+    _vehicle setVariable ["ace_medical_isMedicalVehicle",true,true];
 };
 
 _aceCargo params [
-    ["_cargoWheels", 0, [0]],
-    ["_cargoTracks", 0, [0]],
-    ["_cargoSpace", -1, [-1]]
+    ["_cargoWheels",0,[0]],
+    ["_cargoTracks",0,[0]],
+    ["_cargoSpace",-1,[-1]]
 ];
 
 if (_cargoSpace > -1) then {
-    [_vehicle, _cargoSpace] call ace_cargo_fnc_setSpace;
+    [_vehicle,_cargoSpace] call ace_cargo_fnc_setSpace;
 };
 
 private _loadedCargo = [];
 if (_cargoWheels > 0) then {
     for "_i" from 1 to _cargoWheels do {
         _loadedCargo pushBack "ACE_Wheel";
+        //["ACE_Wheel",_vehicle] call ace_cargo_fnc_loadItem;
     };
 };
 if (_cargoTracks > 0) then {
     for "_i" from 1 to _cargoTracks do {
         _loadedCargo pushBack "ACE_Track";
+        //["ACE_Track",_vehicle] call ace_cargo_fnc_loadItem;
     };
 };
-_vehicle setVariable ["ace_cargo_loaded", _loadedCargo, true];
+_vehicle setVariable ["ace_cargo_loaded",_loadedCargo,true];
+
 
 clearWeaponCargoGlobal _vehicle;
 clearMagazineCargoGlobal _vehicle;
@@ -196,11 +202,12 @@ clearBackpackCargoGlobal _vehicle;
     ];
 
     if (isClass (configFile >> "CfgVehicles" >> _item)) then {
-        _vehicle addBackPackCargoGlobal [_item, _amount];
+        _vehicle addBackPackCargoGlobal [_item,_amount];
     } else {
-        _vehicle addItemCargoGlobal [_item, _amount];
+        _vehicle addItemCargoGlobal [_item,_amount];
     };
 } forEach _vehicleCargo;
+
 
 {
     _x addCuratorEditableObjects [[_vehicle], true];

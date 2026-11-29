@@ -1,13 +1,39 @@
-// Spawn a group from the selected Zeus pool and restore its saved loadouts and skills.
-// Author: Scofer
+/* ----------------------------------------------------------------------------
+Function: RGS_fnc_spawnGroup
 
+Description:
+	Spawns a group from a pre-defined RGS Group Pool
+
+Execution:
+	- Client: Yes
+	- Server: No
+	- Global: No
+
+Parameters:
+	0: Pool Name <String>
+    1: Spawn Side <Side>
+    2: Spawn Position <Array>
+
+Example:
+	[
+        "Infantry",
+        EAST,
+        [1000,1000,0]
+    ] call RGS_fnc_spawnGroup;
+	
+Returns:
+    Nothing
+
+Author:
+    Scofer
+---------------------------------------------------------------------------- */
 params [
-    ["_poolName", ""],
-    ["_side", WEST],
-    ["_spawnPos", []]
+    ["_poolName",""],
+    ["_side",WEST],
+    ["_spawnPos",[]]
 ];
 
-_spawnPos set [2, 0];
+_spawnPos set [2,0];
 
 private _poolArray = missionNamespace getVariable ("RGS_groupPool_" + _poolName);
 private _equipmentData = missionNamespace getVariable ("RGS_groupEquipmentPool_" + _poolName);
@@ -15,37 +41,37 @@ private _equipmentData = missionNamespace getVariable ("RGS_groupEquipmentPool_"
 private _groupData = selectRandom _poolArray;
 
 _groupData params [
-    ["_unitClasses", [], [[]]],
-    ["_unitData", [], [[]]],
-    ["_defineInit", {}, [{}]]
+	["_unitClasses",[],[[]]],
+	["_unitData",[],[[]]],
+	["_defineInit",{},[{}]]
 ];
 
-private _group = [_spawnPos, _side, _unitClasses] call BIS_fnc_spawnGroup;
+private _group = [_spawnPos,_side,_unitClasses] call BIS_fnc_spawnGroup;
 _group deleteGroupWhenEmpty true;
 private _units = units _group;
 
 [_units] call RGS_fnc_registerCuratorObjects;
 
 {
-    private _unit = _x;
+	private _unit = _x;
 
-    _unitData select _forEachIndex params [
-        "_loadout",
-        "_rank",
-        "_skills",
-        "_face"
-    ];
+	_unitData select _forEachIndex params [
+		"_loadout",
+		"_rank",
+		"_skills",
+		"_face"
+	];
 
-    _loadout = [_loadout, _equipmentData] call RGS_fnc_loadoutRandomiser;
-    _unit setUnitLoadout _loadout;
+	_loadout = [_loadout,_equipmentData] call RGS_fnc_loadoutRandomiser;
+	_unit setUnitLoadout _loadout;
 
-    _unit setRank _rank;
-    _unit setFace _face;
+	_unit setRank _rank;
+	_unit setFace _face;
 
-    {
-        private _skillValue = _skills select _forEachIndex;
-        _unit setSkill [_x, _skillValue];
-    } forEach VMF_skillNameArray;
+	{
+		private _skillValue = _skills select _forEachIndex;
+		_unit setSkill [_x,_skillValue];
+	} forEach VMF_skillNameArray;
 
-    _unit call _defineInit;
+	_unit call _defineInit;
 } forEach _units;

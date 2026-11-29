@@ -1,4 +1,4 @@
-// Filter unique ACRE radio IDs before saving the respawn kit.
+// Save a reusable kit. Each replacement radio needs its own ACRE ID.
 private _startingKit = getUnitLoadout player;
 if (!isNil "acre_api_fnc_filterUnitLoadout") then {
     _startingKit = [_startingKit] call acre_api_fnc_filterUnitLoadout;
@@ -28,14 +28,22 @@ player addEventHandler ["Respawn", {
 }];
 
 call VMF_fnc_medicalNotification;
+
 [] execVM "custom\aceResync\init.sqf";
 
 [3] spawn VMF_fnc_teamMarkers;
-// Update interval (seconds), maximum distance from the leader (meters), and allied markers.
-[3, 100, true] spawn VMF_fnc_groupMarkers;
+
+[
+    3,    //Update Delay in seconds
+    100,  //Max distance between group leader and a unit for its position to be counted for the position centroid
+    true //Add group markers for friendly sides
+] spawn VMF_fnc_groupMarkers;
 
 _arsenalArray = call compile preprocessFileLineNumbers "arsenalArrays.sqf";
 [_arsenalArray] spawn VMF_fnc_addArsenal;
 
-// Enable firefight, explosion, and aircraft sounds independently.
-[true, true, false] spawn VMF_fnc_battlefieldSounds;
+[
+	true,	//Enable firefight sounds
+	true,	//Enable explosion sounds
+	false	//Enable aircraft sounds
+] spawn VMF_fnc_battlefieldSounds;

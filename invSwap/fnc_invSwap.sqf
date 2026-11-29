@@ -1,7 +1,31 @@
-// Ask a connected player's client to apply a configured kit. The server accepts a unit or quoted Steam UID.
-// Author: Solskii
-// Example: [playerUnit, "medic"] remoteExecCall ["VMF_fnc_invSwap", 2];
+/*
+Author:
+    Solskii
 
+Description:
+    Swaps inventory of connected player by unit object or quoted Steam UID.
+
+Execution:
+    Server; call. Assigned Zeus can remoteExecCall to server target 2.
+
+Parameters:
+    0: Connected living player <Object/String UID>, default objNull.
+    1: Configured role key <String>, default "" (automatic matching).
+
+Configuration:
+    Requires kit configuration and optionally startup capture. UIDs must be quoted strings.
+    Remote requests are restricted to the server/assigned curators. Does not wait for future logins.
+    Missing kits retain current equipment.
+
+Examples:
+    ["PLAYER_STEAM_UID"] call VMF_fnc_invSwap;
+    [playerUnit, "medic"] call VMF_fnc_invSwap;
+    // Zeus client: [playerUnit, "medic"] remoteExecCall ["VMF_fnc_invSwap", 2];
+
+Returns:
+    Dispatch accepted <Boolean>; true is not an owner-client completion acknowledgement.
+
+---------------------------------------------------------------------------- */
 if (!isServer) exitWith {false};
 
 if (isRemoteExecuted && {remoteExecutedOwner isNotEqualTo 2 && {
@@ -19,7 +43,7 @@ params [
 
 private _unit = _target;
 
-// Resolve a quoted Steam UID to the connected player.
+//Get UID from its assigned player.
 if (_target isEqualType "") then {
     _unit = objNull;
 
@@ -46,6 +70,7 @@ if (_loadout isEqualTo []) exitWith {
     false
 };
 
+//Inventory changes must run locally for the player.
 [_unit, _loadout, _resolvedRole] remoteExecCall ["VMF_fnc_invSwapLocal", _unit];
 
 true

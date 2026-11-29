@@ -1,7 +1,33 @@
-// Cache inventories from named AI templates synchronized to invSwapLogic during server startup.
-// Author: Solskii
-// To keep the template units: [invSwapLogic, false] call VMF_fnc_invSwapCapture;
+/*
+Author:
+	Solskii
 
+Description:
+    Snapshots configured template inventories synchronized to a logic; optionally deletes saved templates.
+
+Execution:
+    Server startup; call once after Eden object initialization.
+
+Parameters:
+    0: Synchronization logic <Object>, default objNull.
+    1: Delete captured templates <Boolean>, default true.
+
+Configuration:
+    Name the logic invSwapLogic; synchronize named equipped AI templates to it.
+    Disable Player/Playable on templates. Only valid, configured, synchronized AI templates are deleted.
+    Commits VMF_invSwapCache before deletion.
+    Missing/unlinked kits report BIS_fnc_error; live lookup remains a fallback.
+    Enables client initialization, including clients joining later.
+
+Examples:
+    [invSwapLogic] call VMF_fnc_invSwapCapture; // initServer.sqf
+    [invSwapLogic, false] call VMF_fnc_invSwapCapture; // Keep templates
+
+Returns:
+    Capture pass accepted/already completed <Boolean>; false on rejection/missing logic.
+    True does not imply that every configured kit was captured; inspect reported errors for missing kits.
+
+---------------------------------------------------------------------------- */
 if (!isServer) exitWith {false};
 if (isRemoteExecuted && {remoteExecutedOwner isNotEqualTo 2}) exitWith {false};
 
@@ -42,7 +68,7 @@ private _remove = [];
         _template = missionNamespace getVariable [_source, objNull];
 
         if (!isNull _template && {_template in _synced && {_template isKindOf "CAManBase"}}) then {
-            // Keep playable slots out of the template cleanup list.
+            //Playable slots must never be deleted
             if (isPlayer _template || {_template in playableUnits || {_template in switchableUnits}}) then {
                 ["[VMF invSwap] Skipped playable template %1; turn off Player/Playable in Eden.", _source] call BIS_fnc_error;
             } else {
@@ -62,7 +88,7 @@ private _remove = [];
     };
 } forEach _kits;
 
-// Store the cache on the server before deleting its source units.
+//Save every inventory before deleting any unit
 missionNamespace setVariable ["VMF_invSwapCache", _cache];
 missionNamespace setVariable ["VMF_invSwapCaptured", true];
 

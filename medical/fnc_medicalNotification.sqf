@@ -1,25 +1,48 @@
-// Tell a player who started treating them through ACE Medical.
-// Author: Scofer
+/* ----------------------------------------------------------------------------
+Function: VMF_fnc_medicalNotification
 
-if (hasInterface) then {
-    // ACE fires this event on the treating player's client.
-    ["ace_treatmentStarted", {
-        params [
-            "_caller",
-            "_target",
-            "_selectionName",
-            "_className",
-            "_itemUser",
-            "_usedItem"
-        ];
+Description:
+	Adds CBA eventHandler to players, which displays notification to player when ACE medical is used on them, and by who
 
-        if (_caller == _target) exitWith {};
-        if !(isPlayer _target) exitWith {};
+Execution:
+	- Local: Yes
+	- Server: No
+	- Global: Yes
 
-        private _playerName = profileName;
+Parameters:
+    N/A
 
-        if (alive _target) then {
-            [[format ["<t color='#FFFFFF' size = '2'>%1 is helping you!</t>", _playerName], "PLAIN DOWN", 1, true, true]] remoteExec ["titleText", _target];
-        };
-    }] call CBA_fnc_addEventHandler;
+Example:
+	call VMF_fnc_medicalNotification;
+
+	[] remoteExec ["VMF_fnc_medicalNotification",[0,-2] select isDedicated];
+Returns:
+    Nothing
+
+Author:
+    Scofer
+---------------------------------------------------------------------------- */
+if (hasInterface) then {	//This event fires locally to the player doing the treating
+	["ace_treatmentStarted",{
+		params [
+			"_caller",
+			"_target",
+			"_selectionName",
+			"_className",
+			"_itemUser",
+			"_usedItem"
+		];
+
+		//Stops message appearing if you treat yourself
+		if (_caller == _target) exitWith {};
+		
+		//Stops message appearing if treating an AI that's local to another player
+		if !(isPlayer _target) exitWith {};
+
+		private _playerName = profileName;
+
+		if (alive _target) then {	//If treating a live target
+			[[format ["<t color='#FFFFFF' size = '2'>%1 is helping you!</t>",_playerName], "PLAIN DOWN", 1, true, true]] remoteExec ["titleText",_target];
+		};
+	}] call CBA_fnc_addEventHandler;
 };
