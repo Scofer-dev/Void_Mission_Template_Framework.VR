@@ -265,18 +265,10 @@ class CfgFunctions {
     };
 };
 
-// Extend the active game/mod remote-execution policy with FDZ's six calls.
-import CfgRemoteExec as VMF_FDZ_RemoteExecBase;
-class CfgRemoteExec : VMF_FDZ_RemoteExecBase {
-    class Functions : Functions {
-        #include "custom\fdz\fdz_remoteExec.hpp"
-    };
-};
-
 // MISSION UI
 class RscTitles {
     #include "safeStart\safeStart.h"
-    #include "custom\subtitles.h"
+    #include "custom\Subtitles.h"
     #include "custom\widescreen.h"
 };
 #include "vehicleSpawner\vehicleSpawner.h"

@@ -18,6 +18,14 @@ The VR template includes three visible area markers. Each has an 80 m radius. Mo
 
 Edit `fdz_config.sqf` to assign additional rectangle or ellipse markers, or named triggers, to a side in `FDZ_allowedAreasBySide`. Marker color is cosmetic. The configured name controls access. A trigger uses its horizontal dimensions and does not draw an area on the map. A side with no valid area has no FDZ action. Use `FDZ_allowedAreas` for zones shared by every side. Set `FDZ_systemEnabled = false` and restart the mission to disable FDZ.
 
+## MULTIPLAYER REMOTE EXECUTION
+
+The template uses the game or mod pack’s existing remote execution policy. With the standard Arma settings, FDZ works without a mission-level `CfgRemoteExec` block. If your mission already uses a `mode = 1` function whitelist, put the following inside its existing `CfgRemoteExec` → `Functions` class. If your mod pack maintains the whitelist, add the six declarations from this file to that policy instead.
+
+```cpp
+#include "custom\fdz\fdz_remoteExec.hpp"
+```
+
 ## INTEGRATION FILES
 
 | Mission path | Change |
@@ -27,6 +35,6 @@ Edit `fdz_config.sqf` to assign additional rectangle or ellipse markers, or name
 | `custom/fdz/fdz_remoteExec.hpp` | Added the six FDZ multiplayer function declarations. |
 | `custom/fdz/README.md` | Added mission maker instructions and the file inventory. |
 | `init.sqf` | Loads FDZ settings and starts FDZ on the server, player clients, and headless clients. |
-| `description.ext` | Includes the FDZ declarations and inherits the active remote execution policy. |
+| `description.ext` | Uses the game or mod pack’s remote execution policy. Loads the subtitles header with its repository filename. |
 | `adminMenu/fnc_missionStart.sqf` | Closes FDZ on the server and broadcasts the closure. |
 | `mission.sqm` | Adds the three Eden examples. |

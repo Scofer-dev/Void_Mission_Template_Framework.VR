@@ -2,7 +2,7 @@
     Forward Deployment Zone (FDZ) v0.6.0, Arma 3 2.14+
     Run on EVERY machine from init.sqf:
         [] execVM "custom\fdz\fdz.sqf";
-    Merge the SIX functions in custom\fdz\fdz_remoteExec.hpp into CfgRemoteExec/Functions.
+    For a custom function whitelist, merge custom\fdz\fdz_remoteExec.hpp into its CfgRemoteExec/Functions.
     Close deployment ON THE SERVER:
         missionNamespace setVariable ["FDZ_enabled", false, true];
     Restart the mission after updating. Do not hot-reload an older FDZ version.
