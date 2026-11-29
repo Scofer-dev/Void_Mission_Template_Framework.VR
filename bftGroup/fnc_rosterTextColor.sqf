@@ -1,7 +1,7 @@
 // Diary text sits on a dark panel. Map markers keep the original color passed to this function.
 params ["_base"];
 switch (toUpper _base) do {
-    case "#F2BD29": {"#F9CF6C"};  // Company and instructors
+    case "#F2BD29": {"#F9CF6C"};  // Company HQ
     case "#E60000": {"#FF9999"};  // Alpha
     case "#0000FF": {"#A9B8FF"};  // Bravo
     case "#00CC00": {"#94E598"};  // Charlie

@@ -34,10 +34,10 @@ VMF_roster_sectionGroups = [
     ["Armored Detachment", "#D96600", ["Sierra", "Mike", "Hammer"]],
     ["Air Support",        "#004C99", ["Phantom", "Reaper", "Ugly"]]
 ];
-// Known sections use the palette above. Rows always follow lobby order.
+// Order the headings here. Groups and members within each heading follow the lobby.
 VMF_roster_categoryOrder = missionNamespace getVariable ["VMF_roster_categoryOrder", [
-    "Instructors", "Company HQ", "Platoon", "Alpha", "Bravo", "Charlie", "Delta",
-    "Platoon 2", "Echo", "Foxtrot", "Weapons Squad",
+    "Company HQ", "Platoon", "Alpha", "Bravo", "Charlie",
+    "Platoon 2", "Delta", "Echo", "Foxtrot", "Weapons Squad",
     "Recon", "Logistics", "Medical", "Armored Detachment", "Air Support"
 ]];
 // Fallback colors for custom group names
@@ -118,12 +118,23 @@ VMF_fnc_rosterTraits = {
 
 VMF_fnc_rosterKeywordCategory = {
     params ["_text"];
-    private _words = (toUpper _text) splitString " -_:|@/()[],.";
-    // Token matches keep a name such as AIRBORNE from being treated as AIR.
-    VMF_roster_categories findIf {
-        private _keywords = _x select 3;
-        (_keywords findIf {_x in _words}) >= 0
-    }
+    private _words = " " + (((toUpper _text) splitString " -_:|@/()[],.") joinString " ") + " ";
+    private _category = -1;
+    private _matchedWords = 0;
+    // Prefer "PLATOON 2" to "PLATOON", keeping category order for equally specific matches.
+    {
+        private _index = _forEachIndex;
+        {
+            if ((_words find (" " + _x + " ")) >= 0) then {
+                private _length = count (_x splitString " ");
+                if (_length > _matchedWords) then {
+                    _matchedWords = _length;
+                    _category = _index;
+                };
+            };
+        } forEach (_x select 3);
+    } forEach VMF_roster_categories;
+    _category
 };
 
 VMF_fnc_rosterCustomColor = {
@@ -721,7 +732,7 @@ VMF_fnc_rosterRefresh = {
             _link = _link + (["", VMF_roster_medicSymbol] select (_medical != "None")) + _roleSuffix;
             private _row = _rows getOrDefault [_rowID, []];
             if (_row isEqualTo []) then {
-                _row = [_side, _placement select 0, _placement select 1, []];
+                _row = [_side, _placement select 0, _placement select 1, [], _placement select 3];
                 _rows set [_rowID, _row];
             };
             (_row select 3) pushBack [_memberOrder, _forEachIndex, _link];
@@ -736,9 +747,19 @@ VMF_fnc_rosterRefresh = {
     ];
     private _rowIDs = keys _rows;
     _rowIDs sort true;
+    private _sides = [];
+    private _sections = [];
+    private _displayOrder = _rowIDs apply {
+        (_rows get _x) params ["_side", "_heading", "", "", "_headingOrder"];
+        private _section = [_side, _heading];
+        _sides pushBackUnique _side;
+        _sections pushBackUnique _section;
+        [_sides find _side, _headingOrder, _sections find _section, _x]
+    };
+    _displayOrder sort true;
     private _lastSection = [];
     {
-        (_rows get _x) params ["_side", "_heading", "_label", "_members"];
+        (_rows get (_x select 3)) params ["_side", "_heading", "_label", "_members"];
         private _section = [_side, _heading];
         if (_section isNotEqualTo _lastSection) then {
             private _headingText = [_heading] call VMF_fnc_rosterEscape;
@@ -752,7 +773,7 @@ VMF_fnc_rosterRefresh = {
             "<font color='#E0E0E0'>%1 [%2]</font> %3<br/>",
             [_label] call VMF_fnc_rosterEscape, count _links, _links joinString ", "
         ];
-    } forEach _rowIDs;
+    } forEach _displayOrder;
     if (_memberCount == 0) then {_html = _html + "<br/>No matching players yet.<br/>";};
     _html = _html + format [
         "<br/><font color='#B0BEC5'><img image='%1' width='14' height='18'/> Medic</font><br/><execute expression='with missionNamespace do {[-1,true] spawn VMF_fnc_rosterSelect;}'>Refresh</execute>",

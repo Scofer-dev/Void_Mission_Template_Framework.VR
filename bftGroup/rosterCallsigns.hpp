@@ -1,14 +1,13 @@
 // [Category, base color, aliases, role keywords, optional map prefix].
-// Names and aliases accept numeric suffixes. For example, Ph2 is Phantom 2.
+// Numbered groups inherit their category. Use "MMG 2" or "HMG 2" for a second team.
 VMF_roster_categories = [
-    ["Instructors", "#F2BD29", ["INSTRUCTORS", "INSTRUCTOR"], ["INSTRUCTOR"]],
-    ["Company HQ", "#F2BD29", ["COY", "COYHQ", "COHQ", "COMPANY", "COMPANYHQ"], ["COMPANY", "COY", "COYHQ"]],
-    ["Platoon",    "#FFD54F", ["PLT", "PLTHQ", "HQ"], ["PLATOON", "HEADQUARTERS"]],
+    ["Company HQ", "#F2BD29", ["COY", "COYHQ", "COMPANY", "COMPANYHQ"], ["COMPANY", "COY", "COYHQ"]],
+    ["Platoon",    "#FFD54F", ["PLT", "PLTHQ", "1PLT", "HQ"], ["PLATOON"]],
     ["Alpha",      "#E60000", ["ASL", "A"], []],
     ["Bravo",      "#0000FF", ["BSL", "B"], []],
     ["Charlie",    "#00CC00", ["CSL", "C"], []],
+    ["Platoon 2",  "#EEEA76", ["PLT2", "PLTHQ2", "2PLT"], ["PLATOON 2"]],
     ["Delta",      "#FF4C66", ["DSL", "D"], []],
-    ["Platoon 2",  "#EEEA76", ["PLT2", "PLTHQ2", "2PLT"], ["PLT2", "2PLT"]],
     ["Echo",       "#ADBF83", ["ESL", "E"], []],
     ["Foxtrot",    "#74C7CF", ["FSL", "F"], []],
     ["Reaper",     "#004C99", ["RP"], ["REAPER"], "Rp"],
@@ -21,10 +20,10 @@ VMF_roster_categories = [
     ["HMG",        "#F08231", ["HMG"], ["HMG"]],
     ["MAT",        "#F08231", ["MAT", "AT", "ANTI-TANK", "ANTITANK"], ["MAT", "ANTITANK"]],
     ["HAT",        "#F08231", ["HAT"], ["HAT"]],
-    ["Mortar",     "#F08231", ["MTR", "MORTAR", "MORTARS", "MORTARTEAM"], ["MTR", "MORTAR", "MORTARS"]],
-    ["Weapons",    "#F08231", ["WEAPONS", "WEAPONTEAM", "WEAPONSTEAM", "WEAPONSSQUAD"], []],
-    ["Recon",      "#90AA86", ["RECON", "REC", "SNIPER", "SCOUT"], ["RECON", "SNIPER", "SCOUT", "RECONNAISSANCE"]],
-    ["Logistics",  "#C3A487", ["LOG", "LOGI", "SUPPLY", "ENG", "EOD"], ["LOGISTICS", "SUPPLY", "ENGINEER", "ENGINEERS", "EOD"]],
+    ["Mortar",     "#F08231", ["MTR", "MORTAR"], ["MTR", "MORTAR"]],
+    ["Weapons",    "#F08231", ["WEAPONS"], []],
+    ["Recon",      "#90AA86", ["RECON", "SNIPER", "SCOUT"], ["RECON", "SNIPER", "SCOUT", "RECONNAISSANCE"]],
+    ["Logistics",  "#C3A487", ["LOGI", "SUPPLY", "ENGI", "EOD"], ["LOGISTICS", "SUPPLY", "ENGINEER", "ENGINEERS", "EOD"]],
     ["Medical",    "#BADBE9", ["MED", "MEDICAL", "MEDEVAC"], ["MEDICAL", "MEDEVAC", "CORPSMAN", "MEDIC", "DOCTOR"]]
 ];
 
