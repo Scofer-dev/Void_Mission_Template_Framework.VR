@@ -47,6 +47,12 @@ class CfgDebriefing {
     };
 };
 
+// SIGNALS DIARY
+// Combined number of spare radios a player can take per life: -1 = unlimited, 0 = disabled.
+VMF_spareRadioLimit = -1;
+VMF_shortRadioTitle = "PRC-343";
+VMF_longRadioTitle = "PRC-148";
+
 /* ===============================================
     FORITIFY
      - Must include Fortify module in Editor.
@@ -84,9 +90,18 @@ class CfgFunctions {
             };
         };
         class acre {
-            class addRadio {
-                file = "acre\fnc_addRadio.sqf";
-            };
+            class addRadio { file = "acre\fnc_addRadio.sqf"; };
+            class commandRadioChannels { file = "acre\fnc_commandRadioChannels.sqf"; };
+            class issueCommandRadios { file = "acre\fnc_issueCommandRadios.sqf"; };
+            class insertRadio { file = "acre\fnc_insertRadio.sqf"; };
+            class reportRadioIssue { file = "acre\fnc_reportRadioIssue.sqf"; };
+            class radioPlan { file = "acre\fnc_radioPlan.sqf"; };
+            class radioPlanChannels { file = "acre\fnc_radioPlanChannels.sqf"; };
+            class radioPlanForSlotGroup { file = "acre\fnc_radioPlanForSlotGroup.sqf"; };
+            class radioPresets { file = "acre\fnc_radioPresets.sqf"; preInit = 1; };
+            class radioInit { file = "acre\fnc_radioInit.sqf"; postInit = 1; };
+            class tuneRadios { file = "acre\fnc_tuneRadios.sqf"; };
+            class signals { file = "acre\fnc_signals.sqf"; };
         };
         class adminMenu {
             class missionStartDialog {

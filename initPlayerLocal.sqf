@@ -1,8 +1,30 @@
-// RESPAWN WITH KIT PLAYERS STARTED WITH
-player setVariable ["VMF_LoadoutStart", getUnitLoadout player];
-if (hasInterface) then {[player, player getVariable "VMF_LoadoutStart"] execVM "roster.sqf";};
+// Save a reusable kit. Each replacement radio needs its own ACRE ID.
+private _startingKit = getUnitLoadout player;
+if (!isNil "acre_api_fnc_filterUnitLoadout") then {
+    _startingKit = [_startingKit] call acre_api_fnc_filterUnitLoadout;
+};
+player setVariable ["VMF_LoadoutStart", _startingKit];
+if (hasInterface) then {[player, _startingKit] execVM "roster.sqf";};
+
 player addEventHandler ["Respawn", {
-	player setUnitLoadout (player getVariable ["VMF_LoadoutStart", []]);	
+    params ["_unit", "_oldUnit"];
+    if (!isNil {_unit getVariable "VMF_diaryRadiosLeft"}) then {_unit setVariable ["VMF_diaryRadiosLeft", nil, true]};
+    if (isNil {_unit getVariable "VMF_commandRadioChannels"} && {!isNil {_oldUnit getVariable "VMF_commandRadioChannels"}}) then {
+        _unit setVariable ["VMF_commandRadioChannels", _oldUnit getVariable "VMF_commandRadioChannels", true];
+    };
+    private _slot = _oldUnit getVariable ["VOID_roster_slotKey", ""];
+    if (_slot != "") then {_unit setVariable ["VOID_roster_slotKey", _slot]};
+    _unit setVariable ["VMF_commandIssueCount", -1];
+    // The inventory-swap handler restores a swapped kit and its role together.
+    if (missionNamespace getVariable ["VMF_invSwapInitialized", false] && {
+        (_oldUnit getVariable ["VMF_invSwapLoadout", []]) isNotEqualTo []
+    }) exitWith {};
+    private _kit = _oldUnit getVariable ["VMF_LoadoutStart", []];
+    if (count _kit == 10) then {
+        _unit setUnitLoadout _kit;
+        _unit setVariable ["VMF_LoadoutStart", _kit];
+    };
+    [_unit] call VMF_fnc_issueCommandRadios;
 }];
 
 call VMF_fnc_medicalNotification;

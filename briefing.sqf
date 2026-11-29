@@ -21,8 +21,8 @@ private _situation = ["diary", ["Situation","
 *** Insert general information per the above description.***
 <br/><br/>
 
-<font size='18'>WEATHER</font>
-*** Some details of weather conditions, can be removed if unwanted
+<font size='18'>WEATHER</font><br/>
+*** Some details of weather conditions, can be removed if unwanted ***
 <br/><br/>
 
 <font size='18' color='#004C99'>FRIENDLY FORCES</font>
@@ -99,11 +99,7 @@ Respawn may be available by admin discretion, however it is not to be expected.
 <br/><br/>
 
 <font size='18'>RADIOS</font><br/>
-*** Insert radio details here ***
-<br/><br/>
-Add <execute expression='" + toString{["ACRE_PRC343"] call VMF_fnc_addRadio} + "'>PRC 343</execute> radio to inventory.
-<br/>
-Add <execute expression='" + toString{["ACRE_PRC148",["B_officer_F","B_Soldier_SL_F"]] call VMF_fnc_addRadio} + "'>PRC 148</execute> radio to inventory.
+See <log subject='VMF_signals' record='Record0'>Signals</log> for radio channels and spare radios.
 <br/><br/>
 
 <font size='18'>VEHICLES</font><br/>
