@@ -27,6 +27,9 @@ params [
 	["_hintMessage","",[""]]
 ];
 
+if (!isServer) exitWith {};
+missionNamespace setVariable ["FDZ_enabled", false, true];
+
 //If the mission has already been set to live, don't send the global hint
 //This is more of a just-in-case measure, if this function needs to be ran multiple times, for example if a JIP player hasn't synced properly
 if !(missionNamespace getVariable ["VMF_missionLive",false]) then {

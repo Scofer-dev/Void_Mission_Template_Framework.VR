@@ -1,5 +1,11 @@
 enableEnvironment [false, true];
 enableSentences false;
+// Initialize FDZ on every machine, including dedicated servers and headless clients.
+call compile preprocessFileLineNumbers "custom\fdz\fdz_config.sqf";
+if (FDZ_systemEnabled) then {
+    [] execVM "custom\fdz\fdz.sqf";
+};
+
 player setSpeaker "NoVoice";
 
 // JIP-able Briefing and Platoon Roster
