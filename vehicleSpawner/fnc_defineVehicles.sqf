@@ -37,7 +37,7 @@ Examples:
 	Define vehicles synchronised to object playerVehicles with minimum parameters
 	[playerVehicles] call VMF_fnc_defineVehicles;
 
-	Define vehicles synchronised to object playerVehicles with custom parameterss
+	Define vehicles synchronised to object playerVehicles with custom parameters
 	[
 		playerVehicles,
 		"damagedPlayerTanks",
@@ -53,7 +53,7 @@ Returns:
 Author:
     Scofer
 ---------------------------------------------------------------------------- */
-if !(isServer) exitWith {};
+if (!isServer || {isRemoteExecuted && {remoteExecutedOwner != 2}}) exitWith {};
 
 params [
 	["_syncObject",objNull,[objNull]],
@@ -76,14 +76,15 @@ if (_vehicleSync isEqualTo []) exitWith {
 
 private _poolName = "VMF_vehiclePool_" + _poolName;
 
-private _vehicleArray = missionNamespace getVariable [_poolName,[]];
+private _vehicleArray = localNamespace getVariable [_poolName,[]];
 {
 	private _vehicle = _x;
 	private _vehicleClass = typeOf _x;
 
 	private _simulation = toLower getText (configFile >> "CfgVehicles" >> _vehicleClass >> "simulation");
-	if !(_simulation in ["car","carx","tank","tankx","helicopter","helicopterx","helicopterrtd","airplane","airplanex","ship","shipx","submarinex"]) exitwith {
+	if !(_simulation in ["car","carx","tank","tankx","helicopter","helicopterx","helicopterrtd","airplane","airplanex","ship","shipx","submarinex"]) then {
 		["Invalid object: %1 passed to VMF_fnc_defineVehicles",_x] call BIS_fnc_error;
+		continue;
 	};
 
 	private _vehicleName = _vehicle getVariable ["VMF_vehicleName",getText (configFile >> "CfgVehicles" >> _vehicleClass >> "displayName")];
@@ -97,10 +98,15 @@ private _vehicleArray = missionNamespace getVariable [_poolName,[]];
 	];
 
 	private _components = [_vehicle] call BIS_fnc_getVehicleCustomization;
-	private _camoSelection = [_components select 0 select 0] + (_vehicle getVariable ["VMF_camoSelection",[_components select 0 select 0]]);
-	_camoSelection = _camoSelection arrayIntersect _camoSelection;
-	private _pylons = getPylonMagazines _vehicle;
-	
+	private _baseCamo = (_components param [0, []]) param [0, ""];
+	private _camoSelection = [_baseCamo] + (_vehicle getVariable ["VMF_camoSelection", []]);
+	_camoSelection = (_camoSelection arrayIntersect _camoSelection) select {
+		_x isEqualType "" && {_x != ""} && {isClass (configOf _vehicle >> "TextureSources" >> _x)}
+	};
+	// Omit engine-only pod object handles and retain the authored ammo count.
+	private _pylons = (getAllPylonsInfo _vehicle) apply {_x select [0, 5]};
+
+
 	private _repairParams = ["Repair Vehicle",_vehicle call ace_repair_fnc_isRepairVehicle];
 
 
@@ -159,7 +165,7 @@ private _vehicleArray = missionNamespace getVariable [_poolName,[]];
 	private _aceCargo = [
 		_loadedWheels,
 		_loadedTracks,
-		_vehicle getVariable "ace_cargo_space"
+		_vehicle getVariable ["ace_cargo_space", -1]
 	];
 	
 
@@ -216,6 +222,6 @@ private _vehicleArray = missionNamespace getVariable [_poolName,[]];
 	};
 } forEach _vehicleSync;
 
-missionNamespace setVariable [_poolName,_vehicleArray,true];
+localNamespace setVariable [_poolName,_vehicleArray];
 
 _vehicleArray

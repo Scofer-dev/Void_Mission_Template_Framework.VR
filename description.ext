@@ -26,6 +26,7 @@ corpseManagerMode = 1;
 corpseLimit = 20;
 corpseRemovalMinTime = 30;
 corpseRemovalMaxTime = 300;
+wreckManagerMode = 1;
 wreckLimit = 15;
 wreckRemovalMinTime = 60;
 wreckRemovalMaxTime = 300;
@@ -54,7 +55,7 @@ VMF_shortRadioTitle = "PRC-343";
 VMF_longRadioTitle = "PRC-148";
 
 /* ===============================================
-    FORITIFY
+    FORTIFY
      - Must include Fortify module in Editor.
 	 - Remove if unneeded for building defenses.
 */
@@ -164,6 +165,9 @@ class CfgFunctions {
             };
         };
         class eventSystem {
+            class eventManagerAllowed { file = "eventSystem\fnc_eventManagerAllowed.sqf"; };
+            class requestEvent { file = "eventSystem\fnc_requestEvent.sqf"; };
+            class eventResponse { file = "eventSystem\fnc_eventResponse.sqf"; };
             class addEvent {
                 file = "eventSystem\fnc_addEvent.sqf";
             };
@@ -236,6 +240,7 @@ class CfgFunctions {
             };
 		};
         class vehicleSpawner {
+            class addSpawnerAction { file = "vehicleSpawner\fnc_addSpawnerAction.sqf"; };
             class defineVehicles {
 				file = "vehicleSpawner\fnc_defineVehicles.sqf";
 			};
@@ -266,6 +271,7 @@ class CfgFunctions {
             };
         };
         class spawnGroup {
+            class registerCuratorObjects { file = "randomGroupSpawner\fnc_registerCuratorObjects.sqf"; };
             class spawnGroupDialog {
                 file = "randomGroupSpawner\fnc_spawnGroupDialog.sqf";
             };

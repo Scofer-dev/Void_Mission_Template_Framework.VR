@@ -469,11 +469,11 @@ private _put = configFile >> "CfgWeapons" >> "Put";
 } forEach getArray (_put >> "muzzles");
 
 VOID_fnc_rosterBuildSnapshot = {
-    params ["_unit"];
+    params ["_unit", ["_placement", []]];
+    if (_placement isEqualTo []) then {_placement = [group _unit] call VOID_fnc_rosterPlacement};
     private _role = [_unit] call VOID_fnc_rosterRole;
     if (_role == "") then {_role = "Role description unavailable";};
     private _title = name _unit;
-    private _placement = [group _unit] call VOID_fnc_rosterPlacement;
     [
         [_title] call VOID_fnc_rosterEscape,
         [_placement select 0] call VOID_fnc_rosterEscape,
@@ -745,8 +745,7 @@ VOID_fnc_rosterRefresh = {
         }
     };
     private _groups = [];
-    {_groups pushBackUnique (group _x);} forEach _units;
-    private _placements = _groups apply {[_x] call VOID_fnc_rosterPlacement};
+    private _placements = [];
     // Reconcile human presence only. AI records are permanent once admitted.
     private _connectionIDs = call VOID_fnc_rosterConnections;
     {
@@ -785,13 +784,20 @@ VOID_fnc_rosterRefresh = {
                 };
                 _group setVariable ["VOID_roster_localRow", _rowID];
             };
-            private _placement = + (_placements select (_groups find _group));
-            // A JIP member joining an existing row inherits that row's original label/color.
+            // Reuse the frozen row for a late joiner. Classify a group only for a new row.
             private _existing = VOID_roster_registry findIf {((_x select 3) select 2) == _rowID};
+            private _placement = [];
             if (_existing >= 0) then {
                 private _saved = (VOID_roster_registry select _existing) select 3;
                 _side = _saved select 0;
-                _placement = + (_saved select 1);
+                _placement = _saved select 1;
+            } else {
+                private _groupIndex = _groups find _group;
+                if (_groupIndex < 0) then {
+                    _groupIndex = _groups pushBack _group;
+                    _placements pushBack ([_group] call VOID_fnc_rosterPlacement);
+                };
+                _placement = _placements select _groupIndex;
             };
             private _color = _placement select 2;
             _key = count VOID_roster_registry;
@@ -805,7 +811,7 @@ VOID_fnc_rosterRefresh = {
                 _roleSuffix = " (" + ([[_unit] call VOID_fnc_rosterRole] call VOID_fnc_rosterEscape) + ")";
             };
             VOID_roster_registry pushBack [
-                _identity, _slot, [_unit] call VOID_fnc_rosterBuildSnapshot,
+                _identity, _slot, [_unit, _placement] call VOID_fnc_rosterBuildSnapshot,
                 [_side, _placement, _rowID, _link, _rank param [1, 1e9], _roleSuffix], true, false,
                 _unit, [_unit] call VOID_fnc_rosterTraits
             ];

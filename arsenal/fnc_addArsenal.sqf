@@ -33,7 +33,7 @@ params [
 private _playerGear = [headGear player] + [goggles player] + [uniform player] + [vest player] + [backpack player];
 private _playerInventory = assignedItems player + uniformItems player + vestItems player + backpackItems player;
 private _playerWeapons = weapons player + magazines player + primaryWeaponItems player + primaryWeaponMagazine player + handgunItems player + handgunMagazine player + secondaryWeaponItems player + secondaryWeaponMagazine player;
-_gearArray = _gearArray + _playerInventory + _playerWeapons + _gearArray;
+_gearArray = _gearArray + _playerInventory + _playerWeapons + _playerGear;
 
 
 _gearArray = _gearArray select {count _x > 0};

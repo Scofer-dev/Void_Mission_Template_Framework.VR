@@ -26,12 +26,12 @@ missionNamespace setVariable ["VMF_invSwapKits", [
 
 missionNamespace setVariable ["VMF_invSwapRoles", [
     ["rifleman", "rifleman"],
-    ["team leader", "team_leader"], ["ftl", "team_leader"],
+    ["team leader", "team_leader"], ["fireteam leader", "team_leader"], ["ftl", "team_leader"],
     ["squad leader", "squad_leader"], ["sl", "squad_leader"],
-    ["medic", "medic"],
+    ["medic", "medic"], ["plt medic", "medic"],
     ["autorifleman", "autorifleman"], ["ar", "autorifleman"],
-    ["assistant autorifleman", "assistant"], ["aar", "assistant"],
-    ["at rifleman", "antitank"]
+    ["assistant autorifleman", "assistant"], ["asst. autorifleman", "assistant"], ["aar", "assistant"],
+    ["at rifleman", "antitank"], ["rifleman (at)", "antitank"]
 ]];
 
 missionNamespace setVariable ["VMF_invSwapDefaultRole", "rifleman"];

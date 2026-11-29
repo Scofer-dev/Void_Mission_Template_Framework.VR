@@ -33,7 +33,7 @@ if (_role isEqualTo "") then {
     _role = [_unit] call VMF_fnc_invSwapRole;
 };
 
-//Captured inventories remain avaliable after their template units get deleted
+//Captured inventories remain available after their template units get deleted
 private _cache = missionNamespace getVariable ["VMF_invSwapCache", createHashMap];
 private _loadout = +(_cache getOrDefault [_role, []]);
 

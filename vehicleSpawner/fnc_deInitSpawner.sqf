@@ -41,7 +41,9 @@ if (_exitCode isEqualTo 3) then {
 
 	deleteVehicle (uiNamespace getVariable ["VMF_spawnVehicle_displayVehicle",objNull]);
 
-	terminate (uiNamespace getVariable ["VMF_spawnVehicle_dynamicText",scriptNull]);
+	ctrlDelete (uiNamespace getVariable ["VMF_spawnVehicle_notice",controlNull]);
+	uiNamespace setVariable ["VMF_spawnVehicle_displayVehicle", objNull];
+	uiNamespace setVariable ["VMF_spawnVehicle_canSpawn", false];
 
 	uiNamespace setVariable ["VMF_spawnVehicle_keyQ",nil];
 	uiNamespace setVariable ["VMF_spawnVehicle_keyE",nil];

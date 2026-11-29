@@ -20,11 +20,13 @@ Edit `fdz_config.sqf` to assign additional rectangle or ellipse markers, or name
 
 ## MULTIPLAYER REMOTE EXECUTION
 
-The template uses the game or mod pack’s existing remote execution policy. With the standard Arma settings, FDZ works without a mission-level `CfgRemoteExec` block. If your mission already uses a `mode = 1` function whitelist, put the following inside its existing `CfgRemoteExec` → `Functions` class. If your mod pack maintains the whitelist, add the six declarations from this file to that policy instead.
+The template uses the game or mod pack’s existing remote execution policy. With the standard Arma settings, FDZ works without a mission-level `CfgRemoteExec` block. If your mission already uses a `mode = 1` function whitelist, put the following inside its existing `CfgRemoteExec` → `Functions` class. If your mod pack maintains the whitelist, copy all declarations from this file into that policy.
 
 ```cpp
 #include "custom\fdz\fdz_remoteExec.hpp"
 ```
+
+During Safe Start, each player client and headless client registers when it joins. It retries every two seconds until the server acknowledges registration. The current include lists `FDZ_fnc_confirmReady` as the client-side reply.
 
 ## INTEGRATION FILES
 
@@ -32,7 +34,7 @@ The template uses the game or mod pack’s existing remote execution policy. Wit
 | --- | --- |
 | `custom/fdz/fdz.sqf` | Added the leader action, map selection, server placement checks, and movement on the machine that owns each unit or vehicle. |
 | `custom/fdz/fdz_config.sqf` | Added the master switch, permitted zones, spacing, water depth, slope, cooldown, and confirmation settings. |
-| `custom/fdz/fdz_remoteExec.hpp` | Added the six FDZ multiplayer function declarations. |
+| `custom/fdz/fdz_remoteExec.hpp` | Lists the FDZ multiplayer functions and their allowed targets. |
 | `custom/fdz/README.md` | Added mission maker instructions and the file inventory. |
 | `init.sqf` | Loads FDZ settings and starts FDZ on the server, player clients, and headless clients. |
 | `description.ext` | Uses the game or mod pack’s remote execution policy. Loads the subtitles header with its repository filename. |

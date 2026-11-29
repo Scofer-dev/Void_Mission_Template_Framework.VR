@@ -92,7 +92,7 @@ if (RGS_vehiclePoolArray isEqualTo []) exitWith {
         ],
         [
             "CHECKBOX",
-            ["Separate Passengers","Seperate passengers into their own group"],
+            ["Separate Passengers","Separate passengers into their own group"],
             true
         ]
     ],

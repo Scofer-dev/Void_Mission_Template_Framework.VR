@@ -37,36 +37,22 @@ switch (_messageType) do {
 			};
 		};
 	};
-	case 8: {
-		if (hasInterface) then {
-			//Code to execute on each client
-			[] spawn {
-				
-			};
-		};
-		
-		if (isServer) then {
-			//Code to execute on the server
-			[] spawn {	//Mission Success
-				["Mission Failure"] call VMF_fnc_removeEvent;	//Removes the Mission Failure event
-				["Victory",true,true,false] remoteExec ["BIS_fnc_endMission",0,true]; 
-			};
-		};
-	};
-	case 9: {
-		if (hasInterface) then {
-			//Code to execute on each client
-			[] spawn {
-				
-			};
-		};
-		
-		if (isServer) then {
-			//Code to execute on the server
-			[] spawn {	//Mission Failure
-				["Mission Success"] call VMF_fnc_removeEvent;	//Removes the Mission Success event
-				["Defeat",true,true,false] remoteExec ["BIS_fnc_endMission",0,true]; 
-			};
-		};
-	};
+    case 8;
+    case 9: {
+        if (!isServer) exitWith {};
+        isNil {
+            if (localNamespace getVariable ["VMF_endingStarted", false]) exitWith {};
+            localNamespace setVariable ["VMF_endingStarted", true];
+
+            private _isVictory = _messageType == 8;
+            // A trigger may call missionUpdate directly, bypassing the Zeus event reservation.
+            private _otherEvent = ["Mission Success", "Mission Failure"] select _isVictory;
+            private _events = localNamespace getVariable ["VMF_registeredEvents", []];
+            if (_events findIf {(_x select 0) == _otherEvent} >= 0) then {
+                [_otherEvent] call VMF_fnc_removeEvent;
+            };
+            private _ending = ["Defeat", "Victory"] select _isVictory;
+            [_ending, _isVictory, true, false] remoteExec ["BIS_fnc_endMission", 0, true];
+        };
+    };
 };

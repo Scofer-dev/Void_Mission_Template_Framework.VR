@@ -81,10 +81,12 @@ player setVariable ['IMS_IsUnitInvicibleScripted',1,true];
 //Prevents placing ACE explosives
 private _explosiveSetupEH = ["ace_explosives_setup",{
     _this params ["_explosive","_magClassname","_unit"];
-    
+    // ACE broadcasts placement to every client. Only the placer processes the refund.
+    if (_unit isNotEqualTo player) exitWith {};
+
     deleteVehicle _explosive;
 
-    player addMagazine _magClassname;
+    _unit addMagazine _magClassname;
 
     hintSilent "Safe Start is Active!";
 }] call CBA_fnc_addEventHandler;

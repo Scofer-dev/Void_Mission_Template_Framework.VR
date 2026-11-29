@@ -1,5 +1,5 @@
 /*
-    Forward Deployment Zone (FDZ) v0.6.0, Arma 3 2.14+
+    Forward Deployment Zone (FDZ) v0.6.1, Arma 3 2.14+
     Run on EVERY machine from init.sqf:
         [] execVM "custom\fdz\fdz.sqf";
     For a custom function whitelist, merge custom\fdz\fdz_remoteExec.hpp into its CfgRemoteExec/Functions.
@@ -16,7 +16,7 @@
 if (!(missionNamespace getVariable ["FDZ_systemEnabled", true])) exitWith {};
 if (missionNamespace getVariable ["FDZ_initialized", false]) exitWith {};
 FDZ_initialized = true;
-FDZ_version = "0.6.0";
+FDZ_version = "0.6.1";
 if (isServer) then {
     FDZ_allowedAreas = missionNamespace getVariable ["FDZ_allowedAreas", []];
     FDZ_spacing = (missionNamespace getVariable ["FDZ_spacing", 5]) max 3;
@@ -279,8 +279,15 @@ FDZ_fnc_positionProblem = compileFinal {
 FDZ_fnc_ready = compileFinal {
     if (!isServer) exitWith {};
     params [["_machine", -1, [0]], ["_version", "", [""]]];
-    if (_version != FDZ_version || {!([_machine] call FDZ_fnc_validSender)}) exitWith {};
+    if (_machine <= 2 || {_version != FDZ_version} || {!([_machine] call FDZ_fnc_validSender)}) exitWith {};
     FDZ_readyOwners pushBackUnique _machine;
+    // A repeated registration may mean the previous acknowledgment never arrived.
+    [FDZ_version] remoteExecCall ["FDZ_fnc_confirmReady", _machine, false];
+};
+FDZ_fnc_confirmReady = compileFinal {
+    if (isServer || {!(call FDZ_fnc_fromServer)}) exitWith {};
+    params [["_version", "", [""]]];
+    if (_version == FDZ_version) then {FDZ_readyConfirmed = true;};
 };
 FDZ_fnc_result = compileFinal {
     if (!(call FDZ_fnc_fromServer) || {!hasInterface}) exitWith {};
@@ -641,6 +648,10 @@ FDZ_fnc_serverTick = compileFinal {
 };
 
 if (isServer) then {
+    addMissionEventHandler ["PlayerDisconnected", {
+        private _owner = _this select 4;
+        if (_owner > 2) then {FDZ_readyOwners = FDZ_readyOwners - [_owner];};
+    }];
     call FDZ_fnc_refreshAreaAvailability;
     FDZ_nextAreaCheck = diag_tickTime + 1;
     addMissionEventHandler ["EachFrame", {
@@ -660,9 +671,10 @@ if (isServer) then {
     }];
     missionNamespace setVariable ["FDZ_enabled", missionNamespace getVariable ["FDZ_enabled", true], true];
 } else {
-    // Readiness runs on player AND headless clients. It also handles JIP startup.
+    // Joining players and headless clients retry until this server confirms registration.
+    FDZ_readyConfirmed = false;
     [] spawn {
-        while {!(missionNamespace getVariable ["VMF_missionLive", false])} do {
+        while {!FDZ_readyConfirmed && {!(missionNamespace getVariable ["VMF_missionLive", false])}} do {
             [clientOwner, FDZ_version] remoteExecCall ["FDZ_fnc_ready", 2, false];
             uiSleep 2;
         };

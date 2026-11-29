@@ -1,100 +1,53 @@
-/*
-Function:
-    VMF_fnc_vehicleSpawner
-
-Description:
-    Adds the Vehicle Spawner action to the passed object
-
-Execution:
-	- Client: No
-	- Server: Yes
-	- Global: No
-
-Parameters:
-    0: Spawner Object <Object or Array of Objects>
-    1: Vehicle Pool <String>                    Default: "Vehicles"
-    2: Spawn Position <Object>                  Default: objNull    - If null players can choose where to spawn the vehicle
-    3: Action Condition <Bool/Code/String>      Default: true
-
-Examples:
-	Let player choose a vehicle from the predefined VehiclePool, and vehicle will spawn on vehicleSpawnPos
-	[vehicleSpawner,"VehiclePool",vehicleSpawnPos] call VMF_fnc_vehicleSpawner;
-
-	Let player choose a vehicle from the predefined VehiclePool, and player can choose where to spawn it
-	[vehicleSpawner,"VehiclePool"] call VMF_fnc_vehicleSpawner; 
-    
-Returns:
-    Nothing
-
-Author:
-    Scofer
----------------------------------------------------------------------------- */
-if !(isServer) exitWith {
-    ["Function VMF_fnc_vehicleSpawner should only be called on the server"] call BIS_fnc_error;
-};
-
+// Register one terminal or an array of terminals on the server, after defining the pool.
+// [terminal(s), pool, optional pad, action condition, server access condition]
+// The fourth argument runs on the client and may use player, uiNamespace, _this, or _target.
+// The optional fifth argument runs on the server with _this = caller and _target = terminal.
+// It defaults to true, or to the fourth argument when that is a simple boolean.
+// Example: [sign, "Vehicles", pad, {leader player == player}, {leader _this == _this}]
+//   call VMF_fnc_vehicleSpawner;
+if (!isServer || {isRemoteExecuted && {remoteExecutedOwner != 2}}) exitWith {};
 params [
-    ["_spawnerObject",objNull,[objNull]],
-    ["_poolName","Vehicles",[""]],
-    ["_spawnPosObject",objNull,[objNull]],
-    ["_condition",true,[true,{},""]]
+    ["_terminals", objNull, [objNull, []]],
+    ["_poolName", "Vehicles", [""]],
+    ["_pad", objNull, [objNull]],
+    ["_condition", true, [true, {}, ""]],
+    ["_access", true, [true, {}, ""]]
 ];
 
-if (isNull _spawnerObject) exitWith {
-    format ["VMF_fnc_vehicleSpawner: Parameter 0 - Spawner Object is invalid: %1",_spawnerObject] call BIS_fnc_error;
+private _poolKey = "VMF_vehiclePool_" + _poolName;
+private _pool = localNamespace getVariable [_poolKey, []];
+if (_pool isEqualTo []) exitWith {
+    ["Define vehicle pool '%1' before registering its terminal.", _poolName] call BIS_fnc_error;
 };
+if (_terminals isEqualType objNull) then {_terminals = [_terminals]};
 
-if (_poolName isEqualTo "") exitWith {
-    ["VMF_fnc_vehicleSpawner: Parameter 1 - Pool Name is empty"] call BIS_fnc_error;
+if (count _this < 5 && {_condition isEqualType true}) then {_access = _condition};
+private _asCode = {
+    if (_this isEqualType {}) exitWith {_this};
+    compile (if (_this isEqualType "") then {_this} else {str _this})
 };
-
-private _poolDefined = waitUntil [
-    {!isNil {missionNamespace getVariable ["VMF_vehiclePool_" + _poolName,[]]}},
-    5,
-    0.1 
-];
-
-if (isNil "_poolDefined") exitWith {
-    format ["VMF_fnc_vehicleSpawner: Parameter 1: Pool Name is an undefined pool: %1",_poolName] call BIS_fnc_error;
+private _conditionCode = _condition call _asCode;
+private _accessCode = _access call _asCode;
+// Only menu/preview fields leave the server. No mission-authored init callbacks.
+private _catalog = _pool apply {
+    private _row = +_x;
+    _row set [10, []];
+    _row
 };
-
-private _vehicleData = missionNamespace getVariable ["VMF_vehiclePool_" + _poolName,[]];
-
-if (typeName _condition isNotEqualTo "STRING") then {
-    _condition = str(_condition);
-};
-
-_condition = "_this distance _target < 5 && {isNull (uiNamespace getVariable ['VMF_spawnVehicle_display',displayNull])} && " + _condition;
-
-
-[
-    _spawnerObject,
-    [
-        "Vehicle Spawner",
-        {
-            params ["_target","_caller","_actionId","_arguments"];
-
-            _arguments params [
-                "_spawnPosObject",
-                "_vehicleData"
-            ];
-
-        
-            uiNamespace setVariable ["VMF_spawnVehicle_vehicleData",_vehicleData];
-
-            private _missionDisplay = findDisplay 46;
-            private _display = _missionDisplay createDisplay "vmf_vehicleSpawner";
-
-            [_display,_spawnPosObject,_vehicleData] call VMF_fnc_initSpawnerDisplay;
-        },
-        [
-            _spawnPosObject,
-            _vehicleData
-        ],
-        1,
-        true,
-        true,
-        "",
-        _condition
-    ]
-] remoteExec ["addAction",[0,-2] select isDedicated,true];
+private _registry = localNamespace getVariable ["VMF_vehicleTerminals", []];
+{
+    private _terminal = _x;
+    if !(_terminal isEqualType objNull && {!isNull _terminal}) then {continue};
+    private _padState = [objNull, 0];
+    if (!isNull _pad) then {
+        private _index = _registry findIf {(_x select 2) isEqualTo _pad};
+        if (_index >= 0) then {_padState = (_registry select _index) select 5};
+    };
+    private _entry = [_terminal, _poolKey, _pad, !isNull _pad, _accessCode, _padState];
+    private _index = _registry findIf {(_x select 0) isEqualTo _terminal};
+    if (_index < 0) then {_registry pushBack _entry} else {_registry set [_index, _entry]};
+    localNamespace setVariable ["VMF_vehicleTerminals", _registry];
+    [_terminal, _pad, _catalog, _conditionCode] remoteExecCall [
+        "VMF_fnc_addSpawnerAction", [0, -2] select isDedicated, _terminal
+    ];
+} forEach _terminals;

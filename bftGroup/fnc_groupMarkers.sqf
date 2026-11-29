@@ -2,7 +2,7 @@
 Function: VMF_fnc_groupMarkers
 
 Description:
-    Initialises the markers for groups containing players
+    Tracks friendly groups containing playable units
 
 Execution:
 	- Local: Yes
@@ -27,124 +27,93 @@ Returns:
 Author:
     Scofer
 ---------------------------------------------------------------------------- */
-if !(hasInterface) exitWith {};
+if (!hasInterface || {playerSide == sideLogic}) exitWith {};
 
-if (playerSide == sideLogic) exitWith {};
+// Start a dedicated worker, even when called from another scheduled script.
+if (canSuspend) exitWith {isNil {_this call VMF_fnc_groupMarkers};};
+if (missionNamespace getVariable ["VMF_groupBFT_active", false]) exitWith {};
+VMF_groupBFT_active = true;
+VMF_groupBFT_tracked = [];
+VMF_groupBFT_removeMarker = {
+    params ["_group", "_marker", "_renameHandler", "_emptyHandler"];
+    deleteMarkerLocal _marker;
+    if (!isNull _group) then {
+        _group removeEventHandler ["GroupIdChanged", _renameHandler];
+        _group removeEventHandler ["Empty", _emptyHandler];
+        _group setVariable ["VMF_bftGroupMarker", nil];
+    };
+};
 
-if !(canSuspend) exitWith {_this spawn VMF_fnc_groupMarkers};
+VMF_groupBFT_worker = _this spawn {
+    params [
+        ["_updateTimer", 3, [0]],
+        ["_maxDistance", 100, [0]],
+        ["_friendSideMarkers", false, [false]]
+    ];
 
-//Prevents it being run multiple times
-if (missionNamespace getVariable ["VMF_groupBFT_active",false]) exitWith {};
-missionNamespace setVariable ["VMF_groupBFT_active",true];
+    while {VMF_groupBFT_active} do {
+        private _eligible = [];
+        private _playerSide = side player;
+        private _slots = if (isMultiplayer) then {playableUnits} else {switchableUnits};
+        {_eligible pushBackUnique (group _x)} forEach _slots;
+        _eligible = _eligible select {
+            !isNull _x && {side _x == _playerSide || {_friendSideMarkers && {_playerSide getFriend (side _x) > 0.6}}}
+        };
 
-addMissionEventHandler ["GroupDeleted",{
-	if (missionNamespace getVariable ["VMF_groupBFT_active",false]) then {
-		params ["_group"];
+        // Keep marker names in the registry so even a deleted group can be cleaned up.
+        for "_index" from (count VMF_groupBFT_tracked - 1) to 0 step -1 do {
+            private _entry = VMF_groupBFT_tracked select _index;
+            if !((_entry select 0) in _eligible) then {
+                _entry call VMF_groupBFT_removeMarker;
+                VMF_groupBFT_tracked deleteAt _index;
+            };
+        };
 
-		private _marker = _group getVariable ["VMF_bftGroupMarker",""];
+        {
+            private _group = _x;
+            private _leader = leader _group;
+            if (isNull _leader) then {continue};
+            private _marker = _group getVariable ["VMF_bftGroupMarker", ""];
+            if (_marker == "") then {
+                // Register the marker and its handlers together, so disabling can always remove them.
+                isNil {
+                    VMF_groupBFT_nextMarker = (missionNamespace getVariable ["VMF_groupBFT_nextMarker", 0]) + 1;
+                    _marker = createMarkerLocal [format ["VMF_groupBFT_%1", VMF_groupBFT_nextMarker], getPos _leader];
+                    _marker setMarkerShapeLocal "ICON";
+                    _marker setMarkerShadowLocal false;
+                    _group setVariable ["VMF_bftGroupMarker", _marker];
+                    private _renameHandler = _group addEventHandler ["GroupIdChanged", {
+                        params ["_group"];
+                        private _marker = _group getVariable ["VMF_bftGroupMarker", ""];
+                        _marker setMarkerTextLocal (([_group] call VMF_fnc_groupMarkerStyle) select 2);
+                    }];
+                    private _emptyHandler = _group addEventHandler ["Empty", {
+                        params ["_group"];
+                        (_group getVariable ["VMF_bftGroupMarker", ""]) setMarkerAlphaLocal 0;
+                    }];
+                    VMF_groupBFT_tracked pushBack [_group, _marker, _renameHandler, _emptyHandler];
+                };
+            };
 
-		if (_marker isNotEqualTo "") then {
-			deleteMarkerLocal _marker;
-			_group setVariable ["VMF_bftGroupMarker",""];
-		};
-	} else {
-		removeMissionEventHandler ["GroupDeleted",_thisEventHandler];
-	};	
-}];
+            ([_group] call VMF_fnc_groupMarkerStyle) params ["_markerType", "_markerColor", "_markerLabel"];
+            _marker setMarkerTypeLocal _markerType;
+            _marker setMarkerColorLocal _markerColor;
+            _marker setMarkerTextLocal _markerLabel;
 
-params [
-	["_updateTimer",3,[-1]],
-	["_maxDistance",100,[-1]],
-	["_friendSideMarkers",false,[false]]
-];
+            private _positions = [];
+            {
+                if (_leader distance _x <= _maxDistance) then {
+                    _positions pushBackUnique ((getPos _x) select [0, 2]);
+                };
+            } forEach units _group;
+            if (_positions isNotEqualTo []) then {
+                private _sum = [0, 0];
+                {_sum = _sum vectorAdd _x} forEach _positions;
+                _marker setMarkerPosLocal (_sum vectorMultiply (1 / count _positions));
+                _marker setMarkerAlphaLocal 1;
+            };
+        } forEach _eligible;
 
-
-if !(missionNamespace getVariable ["VMF_groupBFT_activeLoop",false]) then {
-	missionNamespace setVariable ["VMF_groupBFT_activeLoop",true];
-
-	while {missionNamespace getVariable ["VMF_groupBFT_active",true]} do {
-		{
-			private _group = _x;
-
-			//if (_addFriendSideMarkers && (side player getFriend side _group < 0.6)) exitWith {};
-
-			//(side player getFriend blufor > 0.6 || (_addFriendMarkers && blufor getFriend blufor > 0.6))
-			if (side player isEqualTo side _group || {_friendSideMarkers && {side player getFriend side _group > 0.6}}) then {
-				private _units = units _group;
-
-				if (_units findIf {_x in ([switchableUnits,playableUnits] select isMultiplayer)} isNotEqualTo -1) then {
-					private _marker = _group getVariable ["VMF_bftGroupMarker",""];
-
-					if (_marker isEqualTo "") then {
-						_marker = createMarkerLocal [str(_group) + "_" + str(time),position (leader _group)];
-						_marker setMarkerShapeLocal "ICON";
-						_marker setMarkerTypeLocal "b_inf";
-						_marker setMarkerTextLocal (groupId _group);
-						_marker setMarkerColorLocal ("color" + str(side _group));
-
-						_group setVariable ["VMF_bftGroupMarker",_marker];
-
-						_group addEventHandler ["GroupIdChanged",{
-							params ["_group","_newGroupId"];
-							if (missionNamespace getVariable ["VMF_groupBFT_active",true]) then {
-								private _marker = _group getVariable ["VMF_bftGroupMarker",""];
-								if (_marker isNotEqualTo "") then {
-									_marker setMarkerTextLocal (([_group] call VMF_fnc_groupMarkerStyle) select 2);
-								};
-							} else {
-								_group removeEventHandler ["GroupIdChanged",_thisEventHandler];
-							};
-						}];
-
-						_group addEventHandler ["Empty",{
-							params ["_group"];
-							if (missionNamespace getVariable ["VMF_groupBFT_active",true]) then {
-								private _marker = _group getVariable ["VMF_bftGroupMarker",""];
-
-								if (_marker isNotEqualTo "") then {
-									deleteMarkerLocal _marker;
-								};
-
-								_group setVariable ["VMF_bftGroupMarker",""];
-							} else {
-								_group removeEventHandler ["Empty",_thisEventHandler];
-							};
-						}];
-					};
-
-					// Use the roster's callsign/color rules and command symbols. Vehicle
-					// symbols take priority when mounted. Refresh existing markers too.
-					([_group] call VMF_fnc_groupMarkerStyle) params ["_markerType", "_markerColor", "_markerLabel"];
-					_marker setMarkerTypeLocal _markerType;
-					_marker setMarkerShadowLocal false;
-					_marker setMarkerColorLocal _markerColor;
-					_marker setMarkerTextLocal _markerLabel;
-
-					private _unitPositions = [];
-					{
-						if (leader _x distance _x <= _maxDistance) then {
-							private _unitPos = getPos _x;
-							_unitPos deleteAt 2;
-							_unitPositions pushBackUnique _unitPos;
-						};
-					} forEach _units;
-
-					//Mitigates issues where player groups aren't reinitilised properly when leaving and rejoining
-					if (_unitPositions isEqualTo []) exitWith {};
-
-					private _vector = [0,0];
-					{
-						_vector = _vector vectorAdd _x;
-					} forEach _unitPositions;
-
-
-					private _centroid = _vector vectorMultiply (1 / (count _unitPositions));
-
-					_marker setMarkerPosLocal _centroid;
-				};
-			};
-		} forEach allGroups;
-
-		sleep _updateTimer;
-	};
+        sleep _updateTimer;
+    };
 };

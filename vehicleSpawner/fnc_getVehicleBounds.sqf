@@ -18,7 +18,7 @@ Examples:
 	[CarOne] call VMF_fnc_getVehicleBounds
     
 Returns:
-    Nothing
+    Pairs of model-space points to check for intersections.
 
 Author:
     Scofer
@@ -39,8 +39,8 @@ _vehicleBB params ["_point1","_point2"];
 _point1 params ["_left","_back","_top"];
 _point2 params ["_right","_front","_bottom"];
 
-private _xAxis = ([_left,0,0] vectorDiff [_right,0,0] select 0)/1.5;
-private _yAxis = ([_front,0,0] vectorDiff [_back,0,0] select 0)/1.5;
+private _xAxis = abs (_right - _left) / 1.5;
+private _yAxis = abs (_front - _back) / 1.5;
 
 _vehicle setVariable ["VMF_spawnVehicle_areaAxis",[_xAxis,_yAxis]];
 
