@@ -1,7 +1,7 @@
-// Shared by channel setup and Signals. Returns [short, long, label, text color, roster section].
-// An optional group override (VMF_radio343 or VMF_radio148) applies to all members.
+// Returns [short channel, long channel, callsign, text color, roster section].
+// VMF_radio343 and VMF_radio148 override the group defaults.
 params ["_group"];
-private _placement = _this call VOID_fnc_rosterPlacement;
+private _placement = _this call VMF_fnc_rosterPlacement;
 _placement params ["_section", "_label", "_textColor"];
 private _channels = [_section] call VMF_fnc_radioPlanChannels;
 if (!isNull _group) then {

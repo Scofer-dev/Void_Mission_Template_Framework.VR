@@ -1,5 +1,4 @@
-// Build the local briefing from authored playable groups, including vacant lobby slots.
-// Live group assignments take precedence and also add playable groups created after startup.
+// Include vacant Eden groups in Signals. Live groups take precedence.
 if (!hasInterface || {isNull player} || {isNil "VMF_signalsAuthored"}) exitWith {};
 private _side = side group player;
 private _rows = createHashMap;
@@ -11,17 +10,17 @@ private _rows = createHashMap;
 private _units = if (isMultiplayer) then {playableUnits + allPlayers} else {switchableUnits + [player]};
 private _groups = [];
 {
-    if (side group _x isEqualTo _side && {[_x] call VOID_fnc_rosterEligible}) then {
+    if (side group _x isEqualTo _side && {[_x] call VMF_fnc_rosterEligible}) then {
         _groups pushBackUnique (group _x);
     };
 } forEach _units;
 private _liveRows = createHashMap;
-private _nextRow = VOID_roster_nextRow;
+private _nextRow = VMF_roster_nextRow;
 {
     private _group = _x;
     private _rowID = -1;
     {
-        private _rank = VOID_roster_lobbyRanks getOrDefault [[_x] call VOID_fnc_rosterSlot, []];
+        private _rank = VMF_roster_lobbyRanks getOrDefault [[_x] call VMF_fnc_rosterSlot, []];
         if (_rank isNotEqualTo [] && {(_rank select 0) in _rows}) exitWith {_rowID = _rank select 0};
     } forEach units _group;
     private _plan = [_group] call VMF_fnc_radioPlan;
@@ -29,7 +28,7 @@ private _nextRow = VOID_roster_nextRow;
         _rows set [_nextRow, _plan];
         _nextRow = _nextRow + 1;
     } else {
-        // A player can split off into a new group while their original group still exists.
+        // A split group needs its own row.
         if (_rowID in _liveRows) then {
             _rows set [_nextRow, _plan];
             _nextRow = _nextRow + 1;
@@ -46,7 +45,6 @@ private _rowIDs = keys _rows;
 _rowIDs sort true;
 {
     (_rows get _x) params ["_short", "_long", "_label", "_color", "_section"];
-    // Display each shared section once per channel, using its roster color.
     private _name = switch (_section) do {
         case "Armored Detachment": {"Armor"};
         case "Air Support": {"Air"};
@@ -57,7 +55,7 @@ _rowIDs sort true;
     private _names = _shortRows get _short;
     if (_names findIf {(_x select 0) == _name} < 0) then {_names pushBack [_name, _color]};
 
-    // On PLATOON, prefer the HQ's roster color over that of the first rifle squad.
+    // Use the HQ color for the shared platoon net.
     if (!(_long in _longRows) || {_long == 1 && {_section == "Platoon"}}) then {
         _longRows set [_long, _color];
     };
@@ -69,7 +67,7 @@ _channels sort true;
 {
     private _names = (_shortRows get _x) apply {
         _x params ["_name", "_color"];
-        format ["<font color='%1'>%2</font>", _color, [_name] call VOID_fnc_rosterEscape]
+        format ["<font color='%1'>%2</font>", _color, [_name] call VMF_fnc_rosterEscape]
     };
     _shortLines pushBack format ["CH %1    %2", _x, _names joinString ", "];
 } forEach _channels;
@@ -83,14 +81,14 @@ _channels sort true;
 } forEach _channels;
 private _page = [];
 if (_shortLines isNotEqualTo []) then {
-    private _shortTitle = [getMissionConfigValue ["VMF_shortRadioTitle", "PRC-343"]] call VOID_fnc_rosterEscape;
-    private _longTitle = [getMissionConfigValue ["VMF_longRadioTitle", "PRC-148"]] call VOID_fnc_rosterEscape;
+    private _shortTitle = [getMissionConfigValue ["VMF_shortRadioTitle", "PRC-343"]] call VMF_fnc_rosterEscape;
+    private _longTitle = [getMissionConfigValue ["VMF_longRadioTitle", "PRC-148"]] call VMF_fnc_rosterEscape;
     _page pushBack format ["<font size='18' face='PuristaBold'>%1</font><br/>%2", _shortTitle, _shortLines joinString "<br/>"];
     _page pushBack format ["<font size='18' face='PuristaBold'>%1</font><br/>%2", _longTitle, _longLines joinString "<br/>"];
 } else {
     _page pushBack "No playable groups on this side.";
 };
-if ([player] call VOID_fnc_rosterEligible) then {
+if ([player] call VMF_fnc_rosterEligible) then {
     private _remaining = player getVariable ["VMF_diaryRadiosLeft", floor (getMissionConfigValue ["VMF_spareRadioLimit", -1])];
     private _actions = ["<font size='18' face='PuristaBold'>ADDITIONAL RADIOS</font>"];
     if (_remaining != 0) then {

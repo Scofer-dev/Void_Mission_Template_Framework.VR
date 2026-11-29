@@ -1,12 +1,11 @@
 // Group defaults: [PRC-343 block 1 channel, PRC-148/152/117F channel].
-// Roster placement has already resolved aliases such as A1, Rp2, Ph2, and H2.
 params ["_section"];
-if ([_section] call VOID_fnc_rosterDefaultID) exitWith {[14, 1]};
+if ([_section] call VMF_fnc_rosterDefaultID) exitWith {[14, 1]};
 private _key = ((toUpper _section) splitString " -_") joinString "";
-// Numbered generic callsigns (e.g. "Weapons 2") can also share a net.
+// Numbered sections, such as Weapons 2, share the parent net.
 private _end = (count _key) - 1;
 private _chars = toArray _key;
-while {_end >= 0 && {(_chars select _end) in [48,49,50,51,52,53,54,55,56,57]}} do {
+while {_end >= 0 && {(_chars select _end) in [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]}} do {
     _end = _end - 1;
 };
 _key = _key select [0, _end + 1];

@@ -1,4 +1,4 @@
-// Reserve by registration ID before dispatching to the registered execution target.
+// Reserve the selected event on the server before executing its callback.
 if (!isServer || {isRemoteExecutedJIP}) exitWith {};
 params [["_curator", objNull, [objNull]], ["_id", -1, [0]]];
 if (isNull _curator || {!isPlayer _curator} || {isNull (getAssignedCuratorLogic _curator)}) exitWith {};
@@ -29,7 +29,7 @@ isNil {
         missionNamespace setVariable ["VMF_eventSystemArray", +_events, true];
     };
 };
-// Stock actions must still take effect if the curator disconnects before the receipt arrives.
+// Dispatch the server action before acknowledging it to the curator.
 [] call _serverCode;
 if (isMultiplayer) then {
     _reply remoteExecCall ["VMF_fnc_eventResponse", _owner];

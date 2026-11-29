@@ -1,4 +1,4 @@
-// Each machine defines identical presets. ACRE copies one into a radio when it issues its ID.
+// ACRE copies the selected preset when it issues a radio ID.
 if (missionNamespace getVariable ["VMF_radioPresetsReady", false]) exitWith {true};
 VMF_radioNetNames = ["PLATOON", "AIR", "ARMOR", "COMPANY", "LOGISTICS"];
 VMF_radioSides = [west, east, independent, civilian];
@@ -6,7 +6,7 @@ VMF_radioCommandBases = [30, 40, 50, 60];
 VMF_radioPresetNames = ["VMF_WEST", "VMF_EAST", "VMF_INDEPENDENT", "VMF_CIVILIAN"];
 VMF_radioModels = ["ACRE_PRC343", "ACRE_PRC148", "ACRE_PRC152", "ACRE_PRC117F"];
 
-// Mission preInit can precede ACRE's own preset registration. postInit retries this function.
+// Retry in postInit if ACRE presets are unavailable in preInit.
 if (isNil "acre_api_fnc_copyPreset" || {isNil "acre_sys_data_radioPresets"}) exitWith {false};
 private _ready = true;
 {
@@ -18,7 +18,7 @@ private _ready = true;
             if ([_model, "default", _preset] call acre_api_fnc_copyPreset) then {
                 private _is343 = _model == "ACRE_PRC343";
                 private _count = if (_is343) then {16} else {count VMF_radioNetNames};
-                // Older ACRE builds derive the 343 receive frequency from its transmit field.
+                // Some PRC-343 presets use the transmit field for both frequencies.
                 private _hasRX = !_is343 || {!isNil {[_model, _preset, 1, "frequencyRX"] call acre_api_fnc_getPresetChannelField}};
                 for "_channel" from 1 to _count do {
                     private _offset = _channel - 1;

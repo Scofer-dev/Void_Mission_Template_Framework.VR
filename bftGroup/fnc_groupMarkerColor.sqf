@@ -1,5 +1,5 @@
 // Convert the roster's #RRGGBB into a local marker color. Cached per color/client.
-// Arma 3 2.20+ supports exact RGB; older clients use the closest configured color.
+// Use the nearest configured color when exact RGB is unavailable.
 params ["_hex", ["_fallback", "ColorWhite"]];
 if !(_hex isEqualType "") exitWith {_fallback};
 _hex = toUpper _hex;

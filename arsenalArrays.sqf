@@ -1,27 +1,27 @@
 private _return = [];
 
-//These arrays are purely for organisation, it doesn't actually matter what you put in which, you could put everything in 1 array if you want
+// Add mission-specific gear to the category arrays below.
 private _helmetArray = [];
 
 private _goggleBlacklist = [
-	"G_Diving",
-	"G_I_Diving",
-	"G_O_Diving",
-	"G_B_Diving",
-	"G_AirPurifyingRespirator_02_black_F",
-	"G_AirPurifyingRespirator_02_olive_F",
-	"G_AirPurifyingRespirator_02_sand_F",
-	"G_AirPurifyingRespirator_01_F",
-	"G_Blindfold_01_black_F",
-	"G_Blindfold_01_white_F",
-	"G_RegulatorMask_F",
-	"G_Respirator_blue_F",
-	"G_Respirator_white_F",
-	"G_Respirator_yellow_F",
-	"SP_GasMask_Black",
+    "G_Diving",
+    "G_I_Diving",
+    "G_O_Diving",
+    "G_B_Diving",
+    "G_AirPurifyingRespirator_02_black_F",
+    "G_AirPurifyingRespirator_02_olive_F",
+    "G_AirPurifyingRespirator_02_sand_F",
+    "G_AirPurifyingRespirator_01_F",
+    "G_Blindfold_01_black_F",
+    "G_Blindfold_01_white_F",
+    "G_RegulatorMask_F",
+    "G_Respirator_blue_F",
+    "G_Respirator_white_F",
+    "G_Respirator_yellow_F",
+    "SP_GasMask_Black",
     "SP_Balaclava_Hamas",
     "SP_Balaclava_HamasBlack",
-	"CUP_PMC_G_thug",
+    "CUP_PMC_G_thug",
     "G_Armband_blk_F",
     "G_Armband_pnk_F",
     "G_Armband_teal_F",
@@ -134,71 +134,71 @@ private _goggleBlacklist = [
     "G_Armband_csat_alt_F",
     "G_Armband_vip_alt_F",
     "G_Armband_FIA_alt_F",
-	"G_Headband_blk_alt_F",
-	"G_Headband_blk_F",
-	"G_Headband_blu_alt_F",
-	"G_Headband_blu_F",
-	"G_Headband_dblu_alt_F",
-	"G_Headband_dblu_F",
-	"G_Headband_darred_alt_F",
-	"G_Headband_darred_F",
-	"G_Headband_grn_alt_F",
-	"G_Headband_grn_F",
-	"G_Headband_ligblu_alt_F",
-	"G_Headband_ligblu_F",
-	"G_Headband_navblu_alt_F",
-	"G_Headband_navblu_F",
-	"G_Headband_org_alt_F",
-	"G_Headband_org_F",
-	"G_Headband_pnk_alt_F",
-	"G_Headband_pnk_F",
-	"G_Headband_pur_alt_F",
-	"G_Headband_pur_F",
-	"G_Headband_red_alt_F",
-	"G_Headband_red_F",
-	"G_Headband_teal_alt_F",
-	"G_Headband_teal_F",
-	"G_Headband_wht_alt_F",
-	"G_Headband_wht_F",
-	"G_Headband_yel_alt_F",
-	"G_Headband_yel_F"
+    "G_Headband_blk_alt_F",
+    "G_Headband_blk_F",
+    "G_Headband_blu_alt_F",
+    "G_Headband_blu_F",
+    "G_Headband_dblu_alt_F",
+    "G_Headband_dblu_F",
+    "G_Headband_darred_alt_F",
+    "G_Headband_darred_F",
+    "G_Headband_grn_alt_F",
+    "G_Headband_grn_F",
+    "G_Headband_ligblu_alt_F",
+    "G_Headband_ligblu_F",
+    "G_Headband_navblu_alt_F",
+    "G_Headband_navblu_F",
+    "G_Headband_org_alt_F",
+    "G_Headband_org_F",
+    "G_Headband_pnk_alt_F",
+    "G_Headband_pnk_F",
+    "G_Headband_pur_alt_F",
+    "G_Headband_pur_F",
+    "G_Headband_red_alt_F",
+    "G_Headband_red_F",
+    "G_Headband_teal_alt_F",
+    "G_Headband_teal_F",
+    "G_Headband_wht_alt_F",
+    "G_Headband_wht_F",
+    "G_Headband_yel_alt_F",
+    "G_Headband_yel_F"
 ];
 
-
-//Gets all facewear defined in CfgGoggles
+// Include public arsenal facewear from CfgGlasses, then apply the exclusions above.
 private _configCfgGoggles = configFile >> "CfgGlasses";
 private _goggleArray = [];
 {
     _goggleArray pushBackUnique (configName _x);
-} foreach configProperties [_configCfgGoggles, "isClass _x && {(if (isNumber (_x >> 'scopeArsenal')) then {getNumber (_x >> 'scopeArsenal')} else {getNumber (_x >> 'scope')}) == 2}", true];
+} forEach configProperties [
+    _configCfgGoggles,
+    "isClass _x && {(if (isNumber (_x >> 'scopeArsenal')) then {getNumber (_x >> 'scopeArsenal')} else {getNumber (_x >> 'scope')}) == 2}",
+    true
+];
 
 _goggleArray = _goggleArray - _goggleBlacklist;
 
 private _uniformArray = [];
-
 private _vestArray = [];
-
 private _backpackArray = [];
 
 private _itemArray = [
-	"ACE_fieldDressing",
-	"ACE_epinephrine",
-	"ACE_morphine",
-	"ACE_splint",
-	"ACE_tourniquet",
-	"ACE_artilleryTable",
-	"ACE_MapTools",
-	"acex_intelitems_notepad",
-	"ACE_PlottingBoard"
+    "ACE_fieldDressing",
+    "ACE_epinephrine",
+    "ACE_morphine",
+    "ACE_splint",
+    "ACE_tourniquet",
+    "ACE_artilleryTable",
+    "ACE_MapTools",
+    "acex_intelitems_notepad",
+    "ACE_PlottingBoard"
 ];
 
 private _weaponArray = [];
-
 private _attachmentArray = [];
-
 private _magazineArray = [];
 
-_return = _helmetArray + _goggleArray + _uniformArray + _vestArray + _backpackArray + _itemArray + _weaponArray + _attachmentArray + _magazineArray;
+_return = _helmetArray + _goggleArray + _uniformArray + _vestArray + _backpackArray
+    + _itemArray + _weaponArray + _attachmentArray + _magazineArray;
 _return = _return arrayIntersect _return;
 
 _return

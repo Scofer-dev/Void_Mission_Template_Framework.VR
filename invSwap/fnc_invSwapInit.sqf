@@ -1,37 +1,15 @@
-/*
-Author:
-    Solskii
+// Restore swapped kits on respawn and register the Zeus loadout module on each client.
+// Author: Solskii
 
-Description:
-    Installs swapped-kit respawn persistence and the ZEN Swap Player Loadout module. Guards against duplicate initialization.
-
-Execution:
-    Each player client; dispatched by VMF_fnc_invSwapCapture on the server.
-    Waits for the local player and mission startup before installing handlers.
-
-Parameters:
-    None.
-
-Configuration:
-    Respawn carries the applied kit and mission role override separately.
-
-Examples:
-    // Enabled automatically by the capture call in initServer.sqf.
-    // No initPlayerLocal.sqf call is required.
-
-Returns:
-    Nothing (no supported return value).
-
----------------------------------------------------------------------------- */
 if (!hasInterface) exitWith {};
 if (isRemoteExecuted && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
 if (missionNamespace getVariable ["VMF_invSwapInitialized", false]) exitWith {};
 
-//Set the guard before scheduling, so repeated calls cannot install duplicate handlers.
+// Set the guard before scheduling to prevent duplicate handlers.
 missionNamespace setVariable ["VMF_invSwapInitialized", true];
 
 [] spawn {
-    //Wait for mission startup so the respawn handler is loaded first.
+    // Install after the mission's initial respawn handler.
     waitUntil {
         sleep 0.1;
         !isNull player && {local player && {time > 0}}

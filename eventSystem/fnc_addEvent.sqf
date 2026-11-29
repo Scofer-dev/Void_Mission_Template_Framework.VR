@@ -1,38 +1,10 @@
-/* ----------------------------------------------------------------------------
-Function: VMF_fnc_addEvent
+// Register a named Zeus event on the server.
+// Author: Scofer
+// Example: ["Announcement", "Message all players", {"Stand by" remoteExec ["hint", 0]}] call VMF_fnc_addEvent;
 
-Description:
-    Adds a new event to the list of possible events to call
-
-Execution:
-    - Client: No
-    - Server: Yes
-    - Global: No
-
-Parameters:
-    0: Event Name (String)
-	1: Event Tooltip (String)
-	2: Event Code (Code)
-	3: Single Use Event (Bool)
-	4: Exclusive Group (String, optional). Confirming any event in this group removes all of them.
-	5: Run callback on server (Bool, default false). Only server-originated registrations may opt in.
-
-Example:
-    [
-		"Event One",
-		"The first event to call",
-		{["First Event Called"] remoteExec ["hint",0]},
-		true
-	] call VMF_fnc_addEvent;
-
-Returns:
-    Nothing
-
-Author:
-    Scofer
----------------------------------------------------------------------------- */
 if !(call VMF_fnc_eventManagerAllowed) exitWith {};
 
+// Events in an exclusive group are consumed together. Only the server can register server callbacks.
 params [
     ["_eventName", "", [""]],
     ["_eventTooltip", "", [""]],

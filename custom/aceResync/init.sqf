@@ -73,7 +73,6 @@ VMF_resync_fnc_notify = {
     _status ctrlCommit 0;
 };
 
-// Only the owner tracks which Zeus players requested this particular character.
 VMF_resync_fnc_reportToZeus = {
     params ["_unit", "_status", ["_finished", true]];
     private _curators = _unit getVariable ["VMF_resync_curators", []];
@@ -82,7 +81,6 @@ VMF_resync_fnc_reportToZeus = {
     ["VMF_resync_zeusStatus", [name _unit, _status], _curators] call CBA_fnc_targetEvent;
 };
 
-// Run immediately on click. Only a pending request schedules a further check.
 VMF_resync_fnc_processRequest = {
     if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
     params ["_unit", "_deadline", "_firstCheck"];

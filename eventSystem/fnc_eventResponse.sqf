@@ -6,7 +6,7 @@ if (!_accepted) exitWith {
     [objNull, _nameOrMessage] call BIS_fnc_showCuratorFeedbackMessage;
 };
 
-// Run in a local frame, as with the original ZEN confirmation callback.
+// Run the event in a local frame on the curator's client.
 [{
     params ["_name", "_eventCode"];
     [] call _eventCode;
