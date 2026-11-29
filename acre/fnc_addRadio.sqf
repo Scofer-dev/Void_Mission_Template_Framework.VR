@@ -1,4 +1,5 @@
-// Signals can issue spare radios. Other callers can request one missing radio per model and life.
+// Issue a missing radio or an authorized spare on the owning client.
+// Original function by Scofer, adapted for Signals by Nillers.
 if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
 // Check and debit the spare allowance without suspending.
 if (canSuspend) exitWith {isNil {_this call VMF_fnc_addRadio}};

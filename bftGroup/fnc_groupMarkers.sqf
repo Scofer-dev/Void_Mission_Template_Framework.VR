@@ -1,7 +1,32 @@
-// Track playable groups on this client.
-// Example: [3, 100, true] call VMF_fnc_groupMarkers;
-// Author: Scofer
+/* ----------------------------------------------------------------------------
+Function: VMF_fnc_groupMarkers
 
+Description:
+    Tracks friendly groups containing playable units
+
+Execution:
+	- Local: Yes
+	- Server: No
+	- Global: Yes
+
+Parameters:
+    0: Update Delay <Number>			Default: 3
+	1: Max Unit Distance <Number>		Default: 100
+	2: Friendly Side Markers <Bool>		Default: false
+
+Example:
+	Enable Group BFT for the local player with default parameters
+	[] call VMF_fnc_groupMarkers;
+
+	Enable Group BFT for all players with custom parameters
+	[5,50,false] remoteExec ["VMF_fnc_groupMarkers",[0,-2] select isDedicated,true];
+
+Returns:
+    Nothing
+
+Author:
+    Scofer
+---------------------------------------------------------------------------- */
 if (!hasInterface || {playerSide == sideLogic}) exitWith {};
 
 // Start a dedicated worker, even when called from another scheduled script.

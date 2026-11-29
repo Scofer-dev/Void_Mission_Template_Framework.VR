@@ -1,22 +1,24 @@
+// REQUIRED ITEMS
 enableDebugConsole = 1;
 respawnOnStart = -1;
 
 // MISSION DETAILS
-class Header {
-    gameType = COOP;
+class Header
+{
+    gameType   = COOP;
     minPlayers = 1;
-    maxPlayers = 71; // Includes Zeus slots.
+    maxPlayers = 71; // Including Zeus Slots
 };
 
 // MISSION NAME
-onLoadName = "COOP ## Mission Template";
+onLoadName    = "COOP ## Mission Template";
 onLoadMission = "";
-author = "YOUR NAME";
+author        = "YOUR NAME";
 loadScreen = "";
 
-// RESPAWN
+// RESPAWN - Leave as is, unless important to change.
 respawn = "BASE";
-respawnTemplates[] = {"ace_spectator", "BASE"};
+respawnTemplates[] = {"ace_spectator","BASE"};
 respawnDelay = 999999;
 
 // GARBAGE COLLECTOR
@@ -30,7 +32,7 @@ wreckRemovalMinTime = 60;
 wreckRemovalMaxTime = 300;
 minPlayerDistance = 0;
 
-// MISSION ENDINGS
+// Mission End Config
 class CfgDebriefing {
     class Victory {
         title = "Void Mission Template";
@@ -47,38 +49,46 @@ class CfgDebriefing {
 };
 
 // SIGNALS DIARY
-// Spare radios per life (-1 for unlimited, 0 to disable).
+// Combined number of spare radios a player can take per life: -1 = unlimited, 0 = disabled.
 VMF_spareRadioLimit = -1;
 VMF_shortRadioTitle = "PRC-343";
 VMF_longRadioTitle = "PRC-148";
 
-// The ACE Fortify module uses this preset.
+/* ===============================================
+    FORTIFY
+     - Must include Fortify module in Editor.
+	 - Remove if unneeded for building defenses.
+*/
 class ACEX_Fortify_Presets {
     class VoidObjects {
         displayName = "Void";
         objects[] = {
-            {"Land_BagBunker_large_F", 100},
-            {"Land_BagBunker_small_F", 50},
-            {"Land_BagFence_round_F", 10},
-            {"Land_BagFence_Long_F", 10},
-            {"Land_BagFence_01_short_F", 5},
-            {"Land_Plank_01_4m_F", 10},
-            {"Land_SandbagBarricade_01_F", 25},
-            {"Land_SandbagBarricade_01_hole_F", 25},
-            {"Land_fort_rampart_EP1", 50},
-            {"Land_HBarrierWall6_F", 75},
-            {"Land_HBarrierTower_F", 100},
-            {"Land_HBarrierWall4_F", 50},
-            {"Land_HBarrierWall_corner_F", 50}
+			{"Land_BagBunker_large_F", 100}, 
+			{"Land_BagBunker_small_F", 50}, 
+			{"Land_BagFence_round_F", 10}, 
+			{"Land_BagFence_Long_F", 10}, 
+			{"Land_BagFence_01_short_F", 5},
+			{"Land_Plank_01_4m_F", 10},
+			{"Land_SandbagBarricade_01_F", 25},
+			{"Land_SandbagBarricade_01_hole_F", 25}, 
+			{"Land_fort_rampart_EP1", 50},
+			{"Land_HBarrierWall6_F", 75},
+			{"Land_HBarrierTower_F", 100},
+			{"Land_HBarrierWall4_F", 50},
+			{"Land_HBarrierWall_corner_F", 50}
         };
     };
 };
 
+//You won't need to do anything beyond this point
 // MISSION FUNCTIONS
 class CfgFunctions {
     class VMF {
         class preInit {
-            class preInit { file = "preInit\fnc_preInit.sqf"; preInit = 1; };
+            class preInit {
+                file = "preInit\fnc_preInit.sqf";
+                preInit = 1;
+            };
         };
         class acre {
             class addRadio { file = "acre\fnc_addRadio.sqf"; };
@@ -95,90 +105,192 @@ class CfgFunctions {
             class signals { file = "acre\fnc_signals.sqf"; };
         };
         class adminMenu {
-            class missionStartDialog { file = "adminMenu\fnc_missionStartDialog.sqf"; };
-            class missionStart { file = "adminMenu\fnc_missionStart.sqf"; };
-            class zeusHint { file = "adminMenu\fnc_zeusHint.sqf"; };
+            class missionStartDialog {
+                file = "adminMenu\fnc_missionStartDialog.sqf";
+            };
+            class missionStart {
+                file = "adminMenu\fnc_missionStart.sqf";
+            };
+            class zeusHint {
+                file = "adminMenu\fnc_zeusHint.sqf";
+            };
         };
         class safeStart {
-            class safeStartInit { file = "safeStart\fnc_safeStartInit.sqf"; };
-            class safeStartBounce { file = "safeStart\fnc_safeStartBounce.sqf"; };
+            class safeStartInit {
+                file = "safeStart\fnc_safeStartInit.sqf";
+            };
+            class safeStartBounce {
+                file = "safeStart\fnc_safeStartBounce.sqf";
+            };
         };
         class medical {
-            class medicalNotification { file = "medical\fnc_medicalNotification.sqf"; };
+            class medicalNotification {
+                file = "medical\fnc_medicalNotification.sqf";
+            };
         };
         class arsenal {
-            class addArsenal { file = "arsenal\fnc_addArsenal.sqf"; };
+            class addArsenal {
+                file = "arsenal\fnc_addArsenal.sqf";
+            };
         };
         class bftTeam {
-            class teamMarkers { file = "bftTeam\fnc_teamMarkers.sqf"; };
-            class markerColour { file = "bftTeam\fnc_markerColour.sqf"; };
-            class disableTeamMarkers { file = "bftTeam\fnc_disableTeamMarkers.sqf"; };
+            class teamMarkers {
+                file = "bftTeam\fnc_teamMarkers.sqf";
+            };
+            class markerColour {
+                file = "bftTeam\fnc_markerColour.sqf";
+            };
+            class disableTeamMarkers {
+                file = "bftTeam\fnc_disableTeamMarkers.sqf";
+            };
         };
         class bftGroup {
-            class rosterTextColor { file = "bftGroup\fnc_rosterTextColor.sqf"; };
-            class groupMarkerStyle { file = "bftGroup\fnc_groupMarkerStyle.sqf"; };
-            class groupMarkerColor { file = "bftGroup\fnc_groupMarkerColor.sqf"; };
-            class groupMarkers { file = "bftGroup\fnc_groupMarkers.sqf"; };
-            class disableGroupMarkers { file = "bftGroup\fnc_disableGroupMarkers.sqf"; };
-            class vehicleType { file = "bftGroup\fnc_vehicleType.sqf"; };
+            class rosterTextColor {
+                file = "bftGroup\fnc_rosterTextColor.sqf";
+            };
+            class groupMarkerStyle {
+                file = "bftGroup\fnc_groupMarkerStyle.sqf";
+            };
+            class groupMarkerColor {
+                file = "bftGroup\fnc_groupMarkerColor.sqf";
+            };
+            class groupMarkers {
+                file = "bftGroup\fnc_groupMarkers.sqf";
+            };
+            class disableGroupMarkers {
+                file = "bftGroup\fnc_disableGroupMarkers.sqf";
+            };
+            class vehicleType {
+                file = "bftGroup\fnc_vehicleType.sqf";
+            };
         };
         class eventSystem {
             class eventManagerAllowed { file = "eventSystem\fnc_eventManagerAllowed.sqf"; };
             class requestEvent { file = "eventSystem\fnc_requestEvent.sqf"; };
             class eventResponse { file = "eventSystem\fnc_eventResponse.sqf"; };
-            class addEvent { file = "eventSystem\fnc_addEvent.sqf"; };
-            class callEventDialog { file = "eventSystem\fnc_callEventDialog.sqf"; };
-            class removeEvent { file = "eventSystem\fnc_removeEvent.sqf"; };
-            class missionUpdate { file = "eventSystem\fnc_missionUpdate.sqf"; };
+            class addEvent {
+                file = "eventSystem\fnc_addEvent.sqf";
+            };
+            class callEventDialog {
+                file = "eventSystem\fnc_callEventDialog.sqf";
+            };
+            class removeEvent {
+                file = "eventSystem\fnc_removeEvent.sqf";
+            };
+            class missionUpdate {
+                file = "eventSystem\fnc_missionUpdate.sqf";
+            };
         };
         class customStuff {
-            class showSubtitle { file = "custom\fnc_showSubtitle.sqf"; };
-            class subtitles { file = "custom\fnc_subtitles.sqf"; };
-            class widescreen { file = "custom\fnc_widescreen.sqf"; };
-            class battlefieldSounds { file = "custom\fnc_battlefieldSounds.sqf"; };
-            class deleteVehicle { file = "custom\fnc_deleteVehicle.sqf"; };
-            class playerParadrop { file = "custom\fnc_playerParadrop.sqf"; };
-            class playerParadropLocal { file = "custom\fnc_playerParadropLocal.sqf"; };
-            class crateParadrop { file = "custom\fnc_crateParadrop.sqf"; };
-            class fadeEffect { file = "custom\fnc_fadeEffect.sqf"; };
-            class attachFranta { file = "custom\fnc_attachFranta.sqf"; };
+            class showSubtitle {
+                file = "custom\fnc_showSubtitle.sqf";
+            };
+            class subtitles {
+                file = "custom\fnc_subtitles.sqf";
+            };
+            class widescreen {
+                file = "custom\fnc_widescreen.sqf";
+            };
+            class battlefieldSounds {
+                file = "custom\fnc_battlefieldSounds.sqf";
+            };
+            class deleteVehicle {
+                file = "custom\fnc_deleteVehicle.sqf";
+            };
+            class playerParadrop {
+                file = "custom\fnc_playerParadrop.sqf";
+            };
+            class playerParadropLocal {
+                file = "custom\fnc_playerParadropLocal.sqf";
+            };
+            class crateParadrop {
+                file = "custom\fnc_crateParadrop.sqf";
+            };
+            class fadeEffect {
+                file = "custom\fnc_fadeEffect.sqf";
+            };
+            class attachFranta {
+                file = "custom\fnc_attachFranta.sqf";
+            };
         };
-        class invSwap {
-            class invSwapConfig { file = "invSwap\fnc_invSwapConfig.sqf"; preInit = 1; };
-            class invSwapRole { file = "invSwap\fnc_invSwapRole.sqf"; };
-            class invSwapLoadout { file = "invSwap\fnc_invSwapLoadout.sqf"; };
-            class invSwap { file = "invSwap\fnc_invSwap.sqf"; };
-            class invSwapLocal { file = "invSwap\fnc_invSwapLocal.sqf"; };
-            class invSwapInit { file = "invSwap\fnc_invSwapInit.sqf"; };
-            class invSwapDialog { file = "invSwap\fnc_invSwapDialog.sqf"; };
-            class invSwapCapture { file = "invSwap\fnc_invSwapCapture.sqf"; };
-        };
+		class invSwap {
+    		class invSwapConfig {
+                file = "invSwap\fnc_invSwapConfig.sqf"; preInit = 1;
+            };
+    		class invSwapRole {
+                file = "invSwap\fnc_invSwapRole.sqf";
+            };
+    		class invSwapLoadout {
+                file = "invSwap\fnc_invSwapLoadout.sqf";
+            };
+    		class invSwap {
+                file = "invSwap\fnc_invSwap.sqf";
+            };
+    		class invSwapLocal {
+                file = "invSwap\fnc_invSwapLocal.sqf";
+            };
+    		class invSwapInit {
+                file = "invSwap\fnc_invSwapInit.sqf";
+            };
+    		class invSwapDialog {
+                file = "invSwap\fnc_invSwapDialog.sqf";
+            };
+    		class invSwapCapture {
+                file = "invSwap\fnc_invSwapCapture.sqf";
+            };
+		};
         class vehicleSpawner {
             class addSpawnerAction { file = "vehicleSpawner\fnc_addSpawnerAction.sqf"; };
-            class defineVehicles { file = "vehicleSpawner\fnc_defineVehicles.sqf"; };
-            class vehicleSpawner { file = "vehicleSpawner\fnc_vehicleSpawner.sqf"; };
-            class initSpawnerDisplay { file = "vehicleSpawner\fnc_initSpawnerDisplay.sqf"; };
-            class getVehicleBounds { file = "vehicleSpawner\fnc_getVehicleBounds.sqf"; };
-            class spawnVehicle { file = "vehicleSpawner\fnc_spawnVehicle.sqf"; };
-            class deInitSpawner { file = "vehicleSpawner\fnc_deInitSpawner.sqf"; };
+            class defineVehicles {
+				file = "vehicleSpawner\fnc_defineVehicles.sqf";
+			};
+            class vehicleSpawner {
+                file = "vehicleSpawner\fnc_vehicleSpawner.sqf";
+            };
+            class initSpawnerDisplay {
+                file = "vehicleSpawner\fnc_initSpawnerDisplay.sqf";
+            };
+            class getVehicleBounds {
+                file = "vehicleSpawner\fnc_getVehicleBounds.sqf";
+            };
+            class spawnVehicle {
+                file = "vehicleSpawner\fnc_spawnVehicle.sqf";
+            };
+            class deInitSpawner {
+                file = "vehicleSpawner\fnc_deInitSpawner.sqf";
+            };
         };
     };
     class RGS {
         class define {
-            class defineGroup { file = "randomGroupSpawner\fnc_defineGroup.sqf"; };
-            class defineVehicle { file = "randomGroupSpawner\fnc_defineVehicle.sqf"; };
+            class defineGroup {
+                file = "randomGroupSpawner\fnc_defineGroup.sqf";
+            };
+            class defineVehicle {
+                file = "randomGroupSpawner\fnc_defineVehicle.sqf";
+            };
         };
         class spawnGroup {
             class registerCuratorObjects { file = "randomGroupSpawner\fnc_registerCuratorObjects.sqf"; };
-            class spawnGroupDialog { file = "randomGroupSpawner\fnc_spawnGroupDialog.sqf"; };
-            class spawnGroup { file = "randomGroupSpawner\fnc_spawnGroup.sqf"; };
+            class spawnGroupDialog {
+                file = "randomGroupSpawner\fnc_spawnGroupDialog.sqf";
+            };
+            class spawnGroup {
+                file = "randomGroupSpawner\fnc_spawnGroup.sqf";
+            };
         };
         class spawnVehicle {
-            class spawnVehicleDialog { file = "randomGroupSpawner\fnc_spawnVehicleDialog.sqf"; };
-            class spawnVehicle { file = "randomGroupSpawner\fnc_spawnVehicle.sqf"; };
+            class spawnVehicleDialog {
+                file = "randomGroupSpawner\fnc_spawnVehicleDialog.sqf";
+            };
+            class spawnVehicle {
+                file = "randomGroupSpawner\fnc_spawnVehicle.sqf";
+            };
         };
         class randomiser {
-            class loadoutRandomiser { file = "randomGroupSpawner\fnc_loadoutRandomiser.sqf"; };
+            class loadoutRandomiser {
+                file = "randomGroupSpawner\fnc_loadoutRandomiser.sqf";
+            };
         };
     };
 };

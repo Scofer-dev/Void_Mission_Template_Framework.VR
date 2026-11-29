@@ -1,12 +1,34 @@
-// Open the Zeus group and side selector at the module position.
-// Author: Scofer
+/* ----------------------------------------------------------------------------
+Function: RGS_fnc_spawnGroupDialog
 
+Description:
+	Creates dialog for Spawn Group Zeus module using ZEN framework.
+
+Execution:
+	- Client: Yes
+	- Server: No
+	- Global: No
+
+Parameters:
+	0: Module Position <Array>
+
+Example:
+	[
+        [1000,1000,0]
+    ] call RGS_fnc_spawnGroupDialog;
+	
+Returns:
+    Nothing
+
+Author:
+    Scofer
+---------------------------------------------------------------------------- */
 if !(hasInterface) exitWith {};
 
 if (isNull (getAssignedCuratorLogic player)) exitWith {};
 
 params [
-    ["_spawnPos", [], [[]]]
+    ["_spawnPos",[],[[]]]
 ];
 
 if (_spawnPos isEqualTo []) exitWith {
@@ -39,9 +61,9 @@ if (RGS_groupPoolArray isEqualTo []) exitWith {
         ],
         [
             "COMBO",
-            ["Group Side", "Side the group will spawn as"],
+            ["Group Side","Side the group will spawn as"],
             [
-                ["WEST", "EAST", "INDEPENDENT", "CIV"],
+                ["WEST","EAST","INDEPENDENT","CIV"],
                 [
                     [
                         "BLUFOR",
@@ -83,7 +105,7 @@ if (RGS_groupPoolArray isEqualTo []) exitWith {
 
         private _spawnPos = (_this select 1) select 0;
 
-        [_poolName, _side, _spawnPos] spawn RGS_fnc_spawnGroup;
+        [_poolName,_side,_spawnPos] spawn RGS_fnc_spawnGroup;
     },
     {},
     [_spawnPos]

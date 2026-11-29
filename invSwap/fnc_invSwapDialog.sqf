@@ -1,6 +1,28 @@
-// Let Zeus select a configured kit for a living player.
-// Author: Solskii
+/*
+Author:
+    Solskii
 
+Description:
+    Opens a Zeus dropdown of configured kits for the targeted player, defaulting to their mapped role.
+
+Execution:
+    Zeus client with ZEN; call.
+
+Parameters:
+    0: Connected living player unit <Object>, default objNull.
+
+Configuration:
+    Kit entries may have a third display-name field. Old two-field entries show the role key.
+    Forces the current role default on each opening. Confirm requests a server swap; cancel does nothing.
+
+Examples:
+    [playerUnit] call VMF_fnc_invSwapDialog;
+    // Normally opened by placing Swap Player Loadout on a player in Zeus.
+
+Returns:
+    Dialog-created <Boolean> from ZEN; Nothing if validation rejects opening.
+
+---------------------------------------------------------------------------- */
 if (!hasInterface || {isNil "zen_dialog_fnc_create"}) exitWith {};
 
 params [["_unit", objNull, [objNull]]];
@@ -17,6 +39,7 @@ if (_kits isEqualTo []) exitWith {
     [objNull, "No swap loadouts are configured."] call BIS_fnc_showCuratorFeedbackMessage;
 };
 
+//Start with the player's mapped role, then fall back to the configured default kit.
 private _roles = _kits apply {_x select 0};
 private _labels = _kits apply {_x param [2, _x select 0]};
 private _default = _roles find ([_unit] call VMF_fnc_invSwapRole);
