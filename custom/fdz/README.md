@@ -30,10 +30,3 @@ Edit `fdz_config.sqf` to assign additional rectangle or ellipse markers, or name
 | `description.ext` | Includes the FDZ declarations and inherits the active remote execution policy. |
 | `adminMenu/fnc_missionStart.sqf` | Closes FDZ on the server and broadcasts the closure. |
 | `mission.sqm` | Adds the three Eden examples. |
-
-## MULTIPLAYER CHECK
-
-1. Join during Safe Start as a BLUFOR leader. Select the OPFOR zone and confirm that everyone stays in place. Select a clear point near the center of the BLUFOR zone and confirm that your group moves. Check that a regular group member has no FDZ action.
-2. Repeat with OPFOR and Independent leaders. Try a mounted group and confirm that each occupied ground vehicle arrives with its crew seated.
-3. Leave a leader's FDZ map open while Zeus selects **Mission Start**. Confirm the selection closes and the action disappears. Join after the transition and check that the new player has no action.
-4. Restart and repeat the shutdown check using the **Mission Live** event.
