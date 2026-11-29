@@ -40,10 +40,18 @@ if (count _loadout isNotEqualTo 10) exitWith {
     false
 };
 
+// A captured template may already carry ACRE radio IDs owned by another unit.
+if (!isNil "acre_api_fnc_filterUnitLoadout") then {
+    _loadout = [_loadout] call acre_api_fnc_filterUnitLoadout;
+};
 _unit setUnitLoadout [_loadout, true];
+[_unit] call VMF_fnc_issueCommandRadios;
 
 //Save the applied inventory for both invSwap and respawn handler.
 private _applied = getUnitLoadout _unit;
+if (!isNil "acre_api_fnc_filterUnitLoadout") then {
+    _applied = [_applied] call acre_api_fnc_filterUnitLoadout;
+};
 
 _unit setVariable ["VMF_invSwapLoadout", _applied];
 _unit setVariable ["VMF_LoadoutStart", _applied];

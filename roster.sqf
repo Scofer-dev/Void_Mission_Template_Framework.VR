@@ -56,8 +56,10 @@ VOID_roster_categories = [
     ["Mike",       "#D96600", ["MIKE", "M", "MIKEM"], ["MIKE"]],
     ["MMG",        "#F08231", ["MMG"], ["MMG"]],
     ["HMG",        "#F08231", ["HMG"], ["HMG"]],
-    ["MAT",        "#F08231", ["MAT", "AT", "ANTI-TANK"], ["MAT", "ANTITANK"]],
+    ["MAT",        "#F08231", ["MAT", "AT", "ANTI-TANK", "ANTITANK"], ["MAT", "ANTITANK"]],
     ["HAT",        "#F08231", ["HAT"], ["HAT"]],
+    ["Mortar",     "#F08231", ["MTR", "MORTAR", "MORTARS", "MORTARTEAM"], ["MTR", "MORTAR", "MORTARS"]],
+    ["Weapons",    "#F08231", ["WEAPONS", "WEAPONTEAM", "WEAPONSTEAM", "WEAPONSSQUAD"], []],
     ["Recon",      "#90AA86", ["RECON", "REC", "SNIPER", "SCOUT"], ["RECON", "SNIPER", "SCOUT", "RECONNAISSANCE"]],
     ["Logistics",  "#C3A487", ["LOG", "LOGI", "SUPPLY", "ENG", "EOD"], ["LOGISTICS", "SUPPLY", "ENGINEER", "ENGINEERS", "EOD"]],
     ["Medical",    "#BADBE9", ["MED", "MEDICAL", "MEDEVAC"], ["MEDICAL", "MEDEVAC", "CORPSMAN", "MEDIC", "DOCTOR"]]
@@ -66,7 +68,7 @@ VOID_roster_categories = [
 // All headings are white and bold. Each actual group keeps its own row.
 // In CATEGORY/SQUAD mode, this common color takes priority over per-group colors.
 VOID_roster_sectionGroups = [
-    ["Weapons Squad",      "#F08231", ["MMG", "HMG", "MAT", "HAT"]],
+    ["Weapons Squad",      "#F08231", ["MMG", "HMG", "MAT", "HAT", "Mortar", "Weapons"]],
     ["Armored Detachment", "#D96600", ["Sierra", "Mike", "Hammer"]],
     ["Air Support",        "#004C99", ["Phantom", "Reaper", "Ugly"]]
 ];
@@ -155,9 +157,23 @@ VOID_fnc_rosterTraits = {
     ]
 };
 
+// Engine-assigned IDs such as "Alpha 1-1" are not authored "Alpha 11" fireteams.
+VOID_fnc_rosterDefaultID = {
+    params ["_label"];
+    if ((_label find "-") < 0) exitWith {false};
+    private _parts = (toUpper _label) splitString " ";
+    if (count _parts != 2 || {!((_parts select 0) in ["ALPHA","BRAVO","CHARLIE","DELTA","ECHO","FOXTROT","GOLF","HOTEL","INDIA","KILO"])}) exitWith {false};
+    private _suffix = _parts select 1;
+    private _numbers = _suffix splitString "-";
+    count _numbers == 2 && {(_numbers joinString "-") == _suffix} && {
+        (toArray (_numbers joinString "")) findIf {_x < 48 || {_x > 57}} < 0
+    }
+};
+
 // Exact heading/alias or alias followed by a number. Returns [category index, row order].
 VOID_fnc_rosterCategory = {
     params ["_label"];
+    if ([_label] call VOID_fnc_rosterDefaultID) exitWith {[-1, 100]};
     private _upper = toUpper _label;
     private _compact = (_upper splitString " -_") joinString "";
     private _chars = toArray _compact;
@@ -257,52 +273,67 @@ VOID_fnc_rosterSpecificLabel = {
 
 // ONE label for the actual group.
 VOID_fnc_rosterGroupLabel = {
-    params ["_group"];
-    private _explicit = _group getVariable ["VOID_rosterLabel", ""];
+    params ["_group", ["_nativeLabel", ""], ["_roles", []], ["_slotLabel", ""]];
+    private _live = !isNull _group;
+    private _explicit = "";
+    if (_live) then {
+        _explicit = _group getVariable ["VOID_rosterLabel", ""];
+        _nativeLabel = groupID _group;
+    };
     if (_explicit != "") exitWith {_explicit};
-    private _nativeLabel = groupID _group;
     private _nativeIndex = ([_nativeLabel] call VOID_fnc_rosterCategory) select 0;
     if ([_nativeLabel, _nativeIndex] call VOID_fnc_rosterSpecificLabel) exitWith {_nativeLabel};
-    if (!VOID_roster_useRolePrefixes) exitWith {_nativeLabel};
+    private _defaultID = _nativeLabel == "" || {[_nativeLabel] call VOID_fnc_rosterDefaultID};
+    if (!VOID_roster_useRolePrefixes && {!_defaultID}) exitWith {_nativeLabel};
 
-    private _members = units _group;
-    private _leader = leader _group;
-    private _leaderPrefix = [""]; // Prefix candidates share the actual group, not per-unit rows.
-    if (!isNull _leader) then {_leaderPrefix = [[_leader] call VOID_fnc_rosterRole] call VOID_fnc_rosterRolePrefix;};
-    if (count _leaderPrefix == 2 && {[_leaderPrefix select 0, _leaderPrefix select 1] call VOID_fnc_rosterSpecificLabel} && {
-        _nativeIndex < 0 || {(_leaderPrefix select 1) == _nativeIndex}
-    }) exitWith {
-        _leaderPrefix select 0
-    };
-    private _specific = "";
-    {
-        private _prefix = [[_x] call VOID_fnc_rosterRole] call VOID_fnc_rosterRolePrefix;
-        if ([_prefix select 0, _prefix select 1] call VOID_fnc_rosterSpecificLabel && {
-            _nativeIndex < 0 || {(_prefix select 1) == _nativeIndex}
-        }) exitWith {
-            _specific = _prefix select 0;
+    if (_live) then {
+        private _members = units _group;
+        private _leader = leader _group;
+        if (!isNull _leader) then {_members = [_leader] + (_members - [_leader])};
+        if (_defaultID) then {
+            // Some clients expose only the individual role. The roster's authored slot index retains @Group.
+            {
+                private _raw = roleDescription _x;
+                if ((_raw find "@") < 0 && {!isNil "VOID_roster_lobbyRanks"}) then {
+                    private _rank = VOID_roster_lobbyRanks getOrDefault [[_x] call VOID_fnc_rosterSlot, []];
+                    _raw = _rank param [2, _raw];
+                };
+                private _at = _raw find "@";
+                if (_at >= 0 && {_at + 1 < count _raw}) exitWith {_slotLabel = _raw select [_at + 1]};
+            } forEach _members;
         };
-    } forEach _members;
-    if (_specific != "") exitWith {_specific};
-    if (_nativeIndex >= 0) exitWith {_nativeLabel};
-    private _nativeFirst = (toUpper _nativeLabel splitString " ") param [0, ""];
-    private _defaultID = _nativeFirst in ["ALPHA", "BRAVO", "CHARLIE", "DELTA", "ECHO", "FOXTROT", "GOLF", "HOTEL", "INDIA"] && {
-        (_nativeLabel find "-") >= 0
+        if (_slotLabel == "") then {_roles = _members apply {[_x] call VOID_fnc_rosterRole}};
     };
-    // Preserve an actual custom callsign when roles only say "Pilot", "Medic", etc.
-    if (_nativeLabel != "" && {!_defaultID}) exitWith {_nativeLabel};
-    if (count _leaderPrefix == 2 && {(_leaderPrefix select 1) >= 0}) exitWith {_leaderPrefix select 0};
-    private _broad = "";
-    {
-        private _prefix = [[_x] call VOID_fnc_rosterRole] call VOID_fnc_rosterRolePrefix;
-        if ((_prefix select 1) >= 0) exitWith {_broad = _prefix select 0;};
-    } forEach _members;
-    if (_broad != "") then {_broad} else {_nativeLabel}
+    if (_defaultID && {_slotLabel != ""}) exitWith {_slotLabel};
+    if (!VOID_roster_useRolePrefixes) exitWith {_nativeLabel};
+    private _prefixes = _roles apply {[_x] call VOID_fnc_rosterRolePrefix};
+    private _specific = _prefixes findIf {
+        ([_x select 0, _x select 1] call VOID_fnc_rosterSpecificLabel) && {
+            _nativeIndex < 0 || {(_x select 1) == _nativeIndex}
+        }
+    };
+    if (_specific >= 0) exitWith {(_prefixes select _specific) select 0};
+    if (_nativeIndex >= 0 || {!_defaultID}) exitWith {_nativeLabel};
+    private _broad = _prefixes findIf {(_x select 1) >= 0};
+    if (_broad >= 0) then {(_prefixes select _broad) select 0} else {_nativeLabel}
 };
 
 VOID_fnc_rosterPlacement = {
-    params ["_group"];
-    private _label = [_group] call VOID_fnc_rosterGroupLabel;
+    // A vacant Eden group has no runtime object. Signals passes its authored label, side, and roles.
+    params ["_group", ["_label", ""], ["_groupSide", sideUnknown], ["_slotRoles", []]];
+    private _nativeLabel = _label;
+    private _categoryOverride = "";
+    private _sectionOverride = "";
+    private _overrideColor = "";
+    if (!isNull _group) then {
+        _label = [_group] call VOID_fnc_rosterGroupLabel;
+        _nativeLabel = groupID _group;
+        if (_nativeLabel == "" || {[_nativeLabel] call VOID_fnc_rosterDefaultID}) then {_nativeLabel = _label};
+        _groupSide = side _group;
+        _categoryOverride = _group getVariable ["VOID_rosterCategory", ""];
+        _sectionOverride = _group getVariable ["VOID_rosterSquad", ""];
+        _overrideColor = _group getVariable ["VOID_rosterColor", _group getVariable ["color", ""]];
+    };
     if (_label == "") then {_label = "Ungrouped";};
     ([_label] call VOID_fnc_rosterCategory) params ["_categoryIndex", "_rowOrder"];
     _label = [_label, _categoryIndex] call VOID_fnc_rosterDisplayLabel;
@@ -315,30 +346,27 @@ VOID_fnc_rosterPlacement = {
             _rowOrder = 0;
         };
     };
-    private _categoryOverride = _group getVariable ["VOID_rosterCategory", ""];
     if (_categoryOverride != "") then {
         _categoryIndex = ([_categoryOverride] call VOID_fnc_rosterCategory) select 0;
     } else {
         if (_categoryIndex < 0) then {_categoryIndex = [_label] call VOID_fnc_rosterKeywordCategory;};
         if (_categoryIndex < 0) then {
-            private _assetCategories = (units _group) apply {
-                [[_x] call VOID_fnc_rosterRole] call VOID_fnc_rosterKeywordCategory
-            };
+            if (!isNull _group) then {_slotRoles = (units _group) apply {[_x] call VOID_fnc_rosterRole};};
+            private _assetCategories = _slotRoles apply {[_x] call VOID_fnc_rosterKeywordCategory};
             private _assetCategory = _assetCategories param [0, -1];
             if (_assetCategory >= 0 && {(_assetCategories findIf {_x != _assetCategory}) < 0}) then {
                 _categoryIndex = _assetCategory;
             };
         };
     };
-    private _section = groupID _group;
-    private _color = [side _group] call VOID_fnc_rosterSideColor;
+    private _section = _nativeLabel;
+    private _color = [_groupSide] call VOID_fnc_rosterSideColor;
     if (_categoryOverride != "" && {_categoryIndex < 0}) then {_section = _categoryOverride;};
     if (_categoryIndex >= 0) then {
         private _category = VOID_roster_categories select _categoryIndex;
         _section = _category select 0;
         if (toUpper VOID_roster_colorMode != "SIDE") then {_color = _category select 1;};
     };
-    private _sectionOverride = _group getVariable ["VOID_rosterSquad", ""];
     if (_sectionOverride != "") then {
         _section = _sectionOverride;
         private _index = VOID_roster_categories findIf {toUpper (_x select 0) == toUpper _section};
@@ -375,14 +403,18 @@ VOID_fnc_rosterPlacement = {
     if (_categoryIndex < 0 && {_sectionOrder == 100} && {toUpper VOID_roster_colorMode != "SIDE"}) then {
         _color = [_section, _color] call VOID_fnc_rosterCustomColor;
     };
-    _rowOrder = _group getVariable ["VOID_rosterOrder", _rowOrder];
-    private _overrideColor = _group getVariable ["VOID_rosterColor", _group getVariable ["color", ""]];
+    if (!isNull _group) then {_rowOrder = _group getVariable ["VOID_rosterOrder", _rowOrder];};
     _color = [_overrideColor, _color] call VOID_fnc_rosterColor;
     if (_sectionGroupIndex >= 0 && {toUpper VOID_roster_colorMode != "SIDE"}) then {
         _color = (VOID_roster_sectionGroups select _sectionGroupIndex) select 1;
     };
     private _textColor = if (isNil "VMF_fnc_rosterTextColor") then {_color} else {[_color] call VMF_fnc_rosterTextColor};
-    [_section, _label, _textColor, _sectionOrder, _rowOrder, _categoryOrder, "#FFFFFF", _color]
+    private _categoryName = if (_categoryIndex >= 0) then {(VOID_roster_categories select _categoryIndex) select 0} else {""};
+    if (_sectionGroupIndex >= 0) then {
+        private _categories = (VOID_roster_sectionGroups select _sectionGroupIndex) select 2;
+        _categoryName = _categories param [_categoryOrder, _categoryName];
+    };
+    [_section, _label, _textColor, _sectionOrder, _rowOrder, _categoryOrder, "#FFFFFF", _color, _categoryName]
 };
 
 VOID_fnc_rosterEquipmentName = {
@@ -452,7 +484,7 @@ VOID_fnc_rosterBuildSnapshot = {
 
 // Read the issued Unit Loadout Array once. Containers identify cargo locations only.
 VOID_fnc_rosterEquipment = {
-    params ["_kit"];
+    params ["_kit", ["_issued148s", 0]];
     private _lines = [];
     {
         _x params ["_label", "_index"];
@@ -489,6 +521,10 @@ VOID_fnc_rosterEquipment = {
             };
         };
     } forEach _cargo;
+    // Command handsets can be issued just after the initial loadout was captured.
+    if (_issued148s > 0) then {
+        _radios set ["ACRE_PRC148", _issued148s max (_radios getOrDefault ["ACRE_PRC148", 0])];
+    };
     _lines pushBack format ["Night vision: %1<br/>", if (_nightVision) then {"Yes"} else {"No"}];
     {
         _x params ["_label", "_counts", "_root"];
@@ -504,6 +540,63 @@ VOID_fnc_rosterEquipment = {
     _lines joinString ""
 };
 
+// Read the authored group and member Item numbers once per machine. Slot names
+// are stable across joins and respawns, even when earlier slots are empty.
+VOID_roster_lobbyRanks = createHashMap;
+VMF_signalsAuthored = [];
+VOID_roster_nextRow = 0;
+call {
+    private _walk = {
+        params ["_entities"];
+        for "_i" from 0 to (getNumber (_entities >> "items") - 1) do {
+            private _entry = _entities >> format ["Item%1", _i];
+            switch (getText (_entry >> "dataType")) do {
+                case "Layer": {[_entry >> "Entities"] call _walk};
+                case "Group": {
+                    private _members = _entry >> "Entities";
+                    private _hasRadioSlot = false;
+                    for "_j" from 0 to (getNumber (_members >> "items") - 1) do {
+                        private _member = _members >> format ["Item%1", _j];
+                        private _attributes = _member >> "Attributes";
+                        private _name = getText (_attributes >> "name");
+                        private _isSlot = getNumber (_attributes >> "isPlayable") == 1 || {getNumber (_attributes >> "isPlayer") == 1};
+                        if (hasInterface && {_isSlot} && {!_hasRadioSlot}) then {
+                            private _class = getText (_member >> "type");
+                            _hasRadioSlot = _class isKindOf "CAManBase" && {!(_class isKindOf "VirtualMan_F")} &&
+                                {!(_class isKindOf "VirtualSpectator_F")} && {!(_class isKindOf "HeadlessClient_F")};
+                        };
+                        if (_name != "" && {_isSlot}) then {
+                            // The second bit in Eden's flags marks the authored group leader.
+                            VOID_roster_lobbyRanks set ["eden_" + toLower _name, [
+                                VOID_roster_nextRow, _j, getText (_attributes >> "description"),
+                                (floor (getNumber (_member >> "flags") / 2) mod 2) == 1
+                            ]];
+                        };
+                    };
+                    if (_hasRadioSlot) then {
+                        private _side = switch (toUpper getText (_entry >> "side")) do {
+                            case "WEST": {west};
+                            case "EAST": {east};
+                            case "GUER"; case "INDEPENDENT"; case "RESISTANCE": {independent};
+                            case "CIV"; case "CIVILIAN": {civilian};
+                            default {sideUnknown};
+                        };
+                        private _plan = [_entry, _side] call VMF_fnc_radioPlanForSlotGroup;
+                        if (_plan isNotEqualTo []) then {
+                            VMF_signalsAuthored pushBack [_side, VOID_roster_nextRow, _plan];
+                        };
+                    };
+                    VOID_roster_nextRow = VOID_roster_nextRow + 1;
+                };
+            };
+        };
+    };
+    private _sqm = loadConfig "mission.sqm";
+    [_sqm >> "Mission" >> "Entities"] call _walk;
+};
+// The callsign index is complete, including slots whose runtime role omits the @Group suffix.
+VMF_radioRosterReady = true;
+
 // Playable AI keep their original issue even if a late joiner takes over the slot.
 if (isServer) then {
     addMissionEventHandler ["EntityRespawned", {
@@ -517,14 +610,17 @@ if (isServer) then {
         {
             if ([_x] call VOID_fnc_rosterEligible) then {
                 private _slot = [_x] call VOID_fnc_rosterSlot;
-                if (!isPlayer _x && {_x != player}) then {_aiKits pushBack [_slot, getUnitLoadout _x]};
+                if (!isPlayer _x && {_x != player}) then {
+                    if (local _x) then {[_x] call VMF_fnc_issueCommandRadios};
+                    _aiKits pushBack [_slot, getUnitLoadout _x, _x getVariable ["VMF_commandIssueCount", 0]];
+                };
             };
         } forEach (if (isMultiplayer) then {playableUnits} else {switchableUnits});
     };
     private _issued = createHashMap;
     {
-        _x params ["_slot", "_kit"];
-        _issued set [_slot, [_kit] call VOID_fnc_rosterEquipment];
+        _x params ["_slot", "_kit", "_issued148s"];
+        _issued set [_slot, [_kit, _issued148s] call VOID_fnc_rosterEquipment];
     } forEach _aiKits;
     missionNamespace setVariable ["VOID_roster_aiEquipment", _issued, true];
 };
@@ -539,8 +635,10 @@ VOID_fnc_rosterIssuedEquipment = {
 
 private _slot = [_initialUnit] call VOID_fnc_rosterSlot;
 _initialUnit setVariable ["VOID_roster_slotKey", _slot, true];
+[_initialUnit] call VMF_fnc_issueCommandRadios;
 if (([_slot] call VOID_fnc_rosterIssuedEquipment) == "") then {
-    missionNamespace setVariable ["VOID_roster_issued_" + _slot, [_initialKit] call VOID_fnc_rosterEquipment, true];
+    private _issued148s = _initialUnit getVariable ["VMF_commandIssueCount", 0];
+    missionNamespace setVariable ["VOID_roster_issued_" + _slot, [_initialKit, _issued148s] call VOID_fnc_rosterEquipment, true];
 };
 
 VOID_roster_owner = objNull;
@@ -548,36 +646,7 @@ VOID_roster_records = [];
 VOID_roster_registry = []; // [identity, slot, detail fields, row data, active, AI taken over, unit, last known traits].
 VOID_roster_medicSymbol = format [" <img image='%1' width='14' height='18'/>", VOID_roster_medicIcon];
 VOID_roster_seeded = false;
-// Read the authored group and member Item numbers once per client. Slot names
-// are stable across joins and respawns, even when earlier slots are empty.
-VOID_roster_lobbyRanks = createHashMap;
-VOID_roster_nextRow = 0;
-call {
-    private _walk = {
-        params ["_entities"];
-        for "_i" from 0 to (getNumber (_entities >> "items") - 1) do {
-            private _entry = _entities >> format ["Item%1", _i];
-            switch (getText (_entry >> "dataType")) do {
-                case "Layer": {[_entry >> "Entities"] call _walk};
-                case "Group": {
-                    private _members = _entry >> "Entities";
-                    for "_j" from 0 to (getNumber (_members >> "items") - 1) do {
-                        private _attributes = _members >> format ["Item%1", _j] >> "Attributes";
-                        private _name = getText (_attributes >> "name");
-                        if (_name != "" && {getNumber (_attributes >> "isPlayable") == 1 || {getNumber (_attributes >> "isPlayer") == 1}}) then {
-                            VOID_roster_lobbyRanks set ["eden_" + toLower _name, [
-                                VOID_roster_nextRow, _j, getText (_attributes >> "description")
-                            ]];
-                        };
-                    };
-                    VOID_roster_nextRow = VOID_roster_nextRow + 1;
-                };
-            };
-        };
-    };
-    private _sqm = loadConfig "mission.sqm";
-    [_sqm >> "Mission" >> "Entities"] call _walk;
-};
+if (!isNil "VMF_fnc_queueRadioTuning") then {[player] call VMF_fnc_queueRadioTuning};
 VOID_roster_selected = -1;
 VOID_roster_lastText = "";
 VOID_roster_rosterText = "";
@@ -820,6 +889,10 @@ VOID_fnc_rosterSelect = {
 
 waitUntil {uiSleep 0.1; !isNull player};
 call VOID_fnc_rosterRefresh;
+[] call VMF_fnc_signals;
+addMissionEventHandler ["Map", {
+    if (_this select 0) then {[] call VMF_fnc_signals};
+}];
 while {VOID_roster_running} do {
     // Stagger checks across clients. Steady state reads only a small list of human UIDs.
     uiSleep ((3 max VOID_roster_connectionCheckSeconds) + random 2);
