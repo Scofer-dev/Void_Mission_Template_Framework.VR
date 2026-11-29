@@ -1,5 +1,7 @@
 [missionNamespace getVariable ["invSwapLogic", objNull]] call VMF_fnc_invSwapCapture;
 
+VMF_resync_fnc_zeusRequest = compileFinal preprocessFileLineNumbers "custom\aceResync\zeusRequest.sqf";
+
 execVM "defineRGS.sqf";
 
 [
