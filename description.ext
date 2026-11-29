@@ -129,6 +129,15 @@ class CfgFunctions {
             };
         };
         class bftGroup {
+            class rosterTextColor {
+                file = "bftGroup\fnc_rosterTextColor.sqf";
+            };
+            class groupMarkerStyle {
+                file = "bftGroup\fnc_groupMarkerStyle.sqf";
+            };
+            class groupMarkerColor {
+                file = "bftGroup\fnc_groupMarkerColor.sqf";
+            };
             class groupMarkers {
                 file = "bftGroup\fnc_groupMarkers.sqf";
             };

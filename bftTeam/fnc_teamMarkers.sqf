@@ -75,6 +75,7 @@ if !(missionNamespace getVariable ["VMF_teamBFT_activeLoop",false]) then {
 					_group removeEventHandler ["UnitLeft",_thisEventHandler];
 				};
 			}];
+            _group setVariable ["VMF_teamBFT_groupEventID",_unitLeftEH];
 		};
 
 		{

@@ -413,13 +413,13 @@ FDZ_fnc_requestDeploy = compileFinal {
     };
     private _anchor = [_clicked select 0, _clicked select 1, 0];
     if ((_anchor findIf {!finite _x || {_x < 0} || {_x > worldSize}}) >= 0) exitWith {
-        ["FDZ: Incorrect area selected. Please click inside the designated deployment zone on the map."] call _reject;
+        ["Incorrect area selected. Please click inside the designated deployment zone on the map."] call _reject;
     };
     private _group = group _caller;
     private _areas = [side _group] call FDZ_fnc_resolveAreas;
     if (_areas isEqualTo []) exitWith {["FDZ: No valid deployment areas are configured."] call _reject;};
     if (!([_anchor, _areas] call FDZ_fnc_inAllowedArea)) exitWith {
-        ["FDZ: Incorrect area selected. Please click inside the designated deployment zone."] call _reject;
+        ["Incorrect area selected. Please click inside the designated deployment zone."] call _reject;
     };
     if ((_group getVariable ["FDZ_activeTicket", -1]) >= 0) exitWith {
         ["FDZ: Your previous deployment is still being confirmed. Wait until the FDZ action is available again."] call _reject;
