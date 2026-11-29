@@ -50,12 +50,7 @@ private _group = [_spawnPos,_side,_unitClasses] call BIS_fnc_spawnGroup;
 _group deleteGroupWhenEmpty true;
 private _units = units _group;
 
-{
-	_x addCuratorEditableObjects [
-		_units,true
-	]
-} forEach allCurators;
-
+[_units] call RGS_fnc_registerCuratorObjects;
 
 {
 	private _unit = _x;

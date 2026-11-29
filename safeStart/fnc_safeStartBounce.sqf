@@ -15,7 +15,7 @@ Parameters:
 Example:
     call VMF_fnc_safeStartBounce;
 
-    [] remoteExec ["VMF_fnc_safeStartBound",[0,-2] select isDedicated];
+    [] remoteExec ["VMF_fnc_safeStartBounce",[0,-2] select isDedicated];
 
 	[] remoteExec ["VMF_fnc_safeStartBounce",playerOne];
 

@@ -69,12 +69,14 @@ private [
 
 
 private _cargoUnits = [];
+private _spawnedObjects = [];
 if (_crewClasses isEqualTo []) then {
 	private _spawnedVehicle = [_spawnPos,0,_vehicleClass,_side] call BIS_fnc_spawnVehicle;
 
 	_vehicle = _spawnedVehicle select 0;
 	private _crew = _spawnedVehicle  select 1;
 	_group = _spawnedVehicle select 2;
+	_spawnedObjects = [_vehicle] + _crew;
 
 	[_vehicle,_vehicleTexture,_vehicleAnimations] call BIS_fnc_initVehicle;
 
@@ -97,7 +99,7 @@ if (_crewClasses isEqualTo []) then {
 		private _unit = _x;
 
 		private _loadout = getUnitLoadout _unit;
-		_loadout = [_loadout,_equipmentData] call VMF_fnc_loadoutRandomiser;
+		_unit setUnitLoadout ([_loadout,_equipmentData] call RGS_fnc_loadoutRandomiser);
 
 		_unit call _unitInit;
 	} forEach _crew;
@@ -121,6 +123,7 @@ if (_crewClasses isEqualTo []) then {
 	_group = [_spawnPos,_side,_crewClasses] call BIS_fnc_spawnGroup;
 	_group deleteGroupWhenEmpty true;
 	private _units = units _group;
+	_spawnedObjects = [_vehicle] + _units;
 
 	{
 		private _unit = _x;
@@ -189,12 +192,11 @@ if (_crewClasses isEqualTo []) then {
 	_group selectLeader (effectiveCommander _vehicle);
 };
 
-{
-	_x addCuratorEditableObjects [(units _group) + [_vehicle],true];
-} forEach allCurators;
-
 if (_separatePassengers && {_cargoUnits isNotEqualTo []}) then {
 	private _transportGroup = createGroup [_side,true];
 
 	_cargoUnits joinSilent _transportGroup;
 };
+
+// Include the original crew and passengers even after the passenger group splits.
+[_spawnedObjects] call RGS_fnc_registerCuratorObjects;

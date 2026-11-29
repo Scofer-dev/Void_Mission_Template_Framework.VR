@@ -21,7 +21,7 @@ Returns:
 Author:
     Scofer
 ---------------------------------------------------------------------------- */
-if !(isServer) exitWith {};
+if !(call VMF_fnc_eventManagerAllowed) exitWith {};
 
 params [
 	["_eventName","",[""]]
@@ -31,14 +31,14 @@ if (_eventName == "") exitWith {
 	["No event name given to VMF_fnc_removeEvent"] call BIS_fnc_error;
 };
 
-private _eventSystemArray = missionNamespace getVariable ["VMF_eventSystemArray",[]];
+isNil {
+    private _events = localNamespace getVariable ["VMF_registeredEvents", []];
+    private _index = _events findIf {(_x select 0) == _eventName};
+    if (_index < 0) exitWith {
+        ["Invalid event name given to VMF_fnc_removeEvent: %1", _eventName] call BIS_fnc_error;
+    };
 
-private _eventIndex = _eventSystemArray findIf {_x select 0 == _eventName};
-
-if (_eventIndex == -1) then {
-    format ["Invalid event name given to VMF_fnc_removeEvent: %1",_eventName] call BIS_fnc_error;
-} else {
-    _eventSystemArray deleteAt _eventIndex;
+    _events deleteAt _index;
+    localNamespace setVariable ["VMF_registeredEvents", _events];
+    missionNamespace setVariable ["VMF_eventSystemArray", +_events, true];
 };
-
-missionNamespace setVariable ["VMF_eventSystemArray",_eventSystemArray,true];

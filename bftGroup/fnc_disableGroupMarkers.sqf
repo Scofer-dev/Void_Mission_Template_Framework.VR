@@ -25,18 +25,15 @@ Returns:
 Author:
     Scofer
 ---------------------------------------------------------------------------- */
-if !(hasInterface) exitWith {};
+if (!hasInterface) exitWith {};
 
-missionNamespace setVariable ["VMF_groupBFT_active",false];
-missionNamespace setVariable ["VMF_groupBFT_activeLoop",false];
-
-{
-	private _group = _x;
-	private _marker = _group getVariable ["VMF_bftGroupMarker",""];
-
-	if (_marker isNotEqualTo "") then {
-		deleteMarkerLocal _marker;
-	};
-
-	_group setVariable ["VMF_bftGroupMarker",""];
-} forEach allGroups;
+// A quick off/on must stop the old worker before starting a replacement.
+isNil {
+    VMF_groupBFT_active = false;
+    private _worker = missionNamespace getVariable ["VMF_groupBFT_worker", scriptNull];
+    if (!scriptDone _worker) then {terminate _worker};
+    {
+        _x call VMF_groupBFT_removeMarker;
+    } forEach (missionNamespace getVariable ["VMF_groupBFT_tracked", []]);
+    VMF_groupBFT_tracked = [];
+};
