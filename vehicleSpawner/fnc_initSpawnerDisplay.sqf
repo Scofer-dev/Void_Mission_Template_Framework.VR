@@ -40,6 +40,7 @@ if (isNull _spawnPos) then {
 } else {
 	uiNamespace setVariable ["VMF_spawnVehicle_spawnPos",_spawnPos];
 	private _currentVehicleCtrl = uiNamespace getVariable ['VMF_spawnVehicle_currentVehicle',controlNull];
+	uiNamespace setVariable ["VMF_spawnVehicle_canSpawn",nil];
 
 	private _eachFrameEH = addMissionEventHandler ["EachFrame",{
 		if (isNull (uiNamespace getVariable ["VMF_spawnVehicle_display",displayNull])) exitWith {
@@ -52,17 +53,29 @@ if (isNull _spawnPos) then {
 		];
 
 		private _nearVehicle = nearestObjects [_spawnPos,["LandVehicle","Air","Ship"],12] select 0;
+		private _spawnButton = uiNamespace getVariable ["VMF_spawnVehicle_spawnButton",controlNull];
 
 		if (isNil "_nearVehicle") then {
 			_currentVehicleCtrl ctrlSetText "No vehicle in spawn zone";
 			uiNamespace setVariable ["VMF_spawnVehicle_nearVehicle",objNull];
+			_spawnButton ctrlSetTooltip "";
 		} else {
 			uiNamespace setVariable ["VMF_spawnVehicle_nearVehicle",_nearVehicle];
 			private _vehicleName = getText (configOf _nearVehicle >> "displayName");
-			_currentVehicleCtrl ctrlSetStructuredText parseText format ["Vehicle <t color='#FF0000'>%1</t> in spawn area",_vehicleName];
+			
+			if ((crew _nearVehicle) findIf {isPlayer _x} isNotEqualTo -1) then {
+				_currentVehicleCtrl ctrlSetStructuredText parseText format ["Player Vehicle <t color='#FF0000'>%1</t> in spawn area",_vehicleName];
 
-			private _spawnButton = uiNamespace getVariable ["VMF_spawnVehicle_spawnButton",controlNull];
-			_spawnButton ctrlSetTooltip format ["%1 will be deleted!",_vehicleName];
+				_spawnButton ctrlSetTooltip format ["%1 cannot be deleted while player is in vehicle!",_vehicleName];
+
+				uiNamespace setVariable ["VMF_spawnVehicle_canSpawn",false];
+			} else {
+				_currentVehicleCtrl ctrlSetStructuredText parseText format ["Vehicle <t color='#FF0000'>%1</t> in spawn area",_vehicleName];
+
+				_spawnButton ctrlSetTooltip format ["%1 will be deleted!",_vehicleName];
+
+				uiNamespace setVariable ["VMF_spawnVehicle_canSpawn",true];
+			};
 		};
 	},
 	[
@@ -200,6 +213,10 @@ private _lbSelChangedEH = _vehicleList ctrlAddEventHandler ["lbSelChanged",{
 
 private _spawnButton = uiNamespace getVariable ["VMF_spawnVehicle_spawnButton",controlNull];
 private _spawnButtonEH = _spawnButton ctrlAddEventHandler ["buttonClick",{
+	private _canSpawn = uiNamespace getVariable ["VMF_spawnVehicle_canSpawn",true];
+
+	if !(_canSpawn) exitWith {};
+
 	private _vehicleList = uiNamespace getVariable ["VMF_spawnVehicle_vehicleList",controlNull];
 	private _listSelection = lbCurSel _vehicleList;
 	private _vehicleData = (uiNamespace getVariable "VMF_spawnVehicle_vehicleData") select _listSelection;
