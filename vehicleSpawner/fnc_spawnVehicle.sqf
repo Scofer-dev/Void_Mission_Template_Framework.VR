@@ -4,7 +4,7 @@ Function:
 
 Description:
     Spawn the passed vehicle on the passed vehicle position and direction
-    Should be called by VMF_fnc_spawnVehicleDialog
+    Should be called by VMF_fnc_initSpawnerDisplay
 
 Execution:
 	- Client: No
@@ -35,7 +35,7 @@ params [
     ["_vehicleData",[],[[]]]
 ];
 
-if (count _spawnPos != 3) exitWith {
+if (count _spawnPos isNotEqualTo 3) exitWith {
     format ["Invalid Spawn Position passed to VMF_fnc_spawnVehicle: %1",_spawnPos] call BIS_fnc_error;
 };
 
@@ -86,6 +86,7 @@ _vehicle disableTIEquipment _disableThermals;
     _vehicle setPylonLoadout [_name,_magazine,true,_turret];
 } forEach _pylons;
 
+waitUntil [{_vehicle getVariable ["ace_cargo_initvehicle",false]},3,1];
 
 _aceParams params [
     "_repairParams",
@@ -116,25 +117,23 @@ _aceCargo params [
     ["_cargoSpace",0,[-1]]
 ];
 
-if (_cargoSpace > -1) then {
-    [_vehicle,_cargoSpace] call ace_cargo_fnc_setSpace;
-};
+_vehicle setVariable ["ace_cargo_loaded",[]];
+[_vehicle,_cargoSpace] call ace_cargo_fnc_setSpace;
 
 private _loadedCargo = [];
 if (_cargoWheels > 0) then {
     for "_i" from 1 to _cargoWheels do {
-        _loadedCargo pushBack "ACE_Wheel";
-        //["ACE_Wheel",_vehicle] call ace_cargo_fnc_loadItem;
+        //_loadedCargo pushBack "ACE_Wheel";
+        ["ACE_Wheel",_vehicle] call ace_cargo_fnc_loadItem;
     };
 };
 if (_cargoTracks > 0) then {
     for "_i" from 1 to _cargoTracks do {
-        _loadedCargo pushBack "ACE_Track";
-        //["ACE_Track",_vehicle] call ace_cargo_fnc_loadItem;
+        //_loadedCargo pushBack "ACE_Track";
+        ["ACE_Track",_vehicle] call ace_cargo_fnc_loadItem;
     };
 };
-_vehicle setVariable ["ace_cargo_loaded",_loadedCargo];
-
+//_vehicle setVariable ["ace_cargo_loaded",_loadedCargo];
 
 clearWeaponCargoGlobal _vehicle;
 clearMagazineCargoGlobal _vehicle;

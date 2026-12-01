@@ -64,6 +64,7 @@ params [
 	["_deleteVehicles",true,[true]]
 ];
 
+waitUntil {time > 0};
 
 if (isNull _syncObject) exitWith {
 	["No object synchronised to vehicles passed to VMF_fnc_defineVehicles"] call BIS_fnc_error;
@@ -100,6 +101,8 @@ private _vehicleArray = missionNamespace getVariable [_poolName,[]];
 	private _camoSelection = [_components select 0 select 0] + (_vehicle getVariable ["VMF_camoSelection",[_components select 0 select 0]]);
 	_camoSelection = _camoSelection arrayIntersect _camoSelection;
 	private _pylons = getPylonMagazines _vehicle;
+
+	waitUntil [{_vehicle getVariable ["ace_cargo_initvehicle",false]},3,1];
 	
 	private _repairParams = ["Repair Vehicle",_vehicle call ace_repair_fnc_isRepairVehicle];
 
@@ -146,20 +149,26 @@ private _vehicleArray = missionNamespace getVariable [_poolName,[]];
 		_medicalParams
 	];
 
+	private _cargoSpace = _vehicle getVariable ["ace_cargo_space",0];
+
 	private _loadedWheels = _vehicle getVariable ["ace_repair_editorLoadedWheels",-1];
 	if (_loadedWheels isEqualTo -1) then {
 		_loadedWheels = parseNumber (_vehicle isKindOf "Car");
 	};
 
+	_cargoSpace = _cargoSpace + _loadedWheels;
+
 	private _loadedTracks = _vehicle getVariable ["ace_repair_editorLoadedTracks",-1];
 	if (_loadedTracks isEqualTo -1) then {
 		_loadedTracks = parseNumber (_vehicle isKindOf "Tank");
 	};
+
+	_cargoSpace = _cargoSpace + (_loadedTracks * 2);
 	
 	private _aceCargo = [
 		_loadedWheels,
 		_loadedTracks,
-		_vehicle getVariable "ace_cargo_space"
+		_cargoSpace
 	];
 	
 
