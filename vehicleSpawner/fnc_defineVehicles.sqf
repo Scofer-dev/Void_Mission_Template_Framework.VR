@@ -161,12 +161,19 @@ private _vehicleArray = localNamespace getVariable [_poolName,[]];
 	if (_loadedTracks isEqualTo -1) then {
 		_loadedTracks = parseNumber (_vehicle isKindOf "Tank");
 	};
-	
-	private _aceCargo = [
-		_loadedWheels,
-		_loadedTracks,
-		_vehicle getVariable ["ace_cargo_space", -1]
-	];
+
+	// setSpace takes total capacity. Sample free space and loaded items together during Eden startup.
+	// A template without a space override keeps its class capacity on spawn.
+	private _capacity = -1;
+	isNil {
+		if (isNil {_vehicle getVariable "ace_cargo_space"}) exitWith {};
+		_capacity = _vehicle getVariable "ace_cargo_space";
+		{
+			_capacity = _capacity + ((_x call ace_cargo_fnc_getSizeItem) max 0);
+		} forEach (_vehicle getVariable ["ace_cargo_loaded", []]);
+		nil
+	};
+	private _aceCargo = [_loadedWheels, _loadedTracks, _capacity];
 	
 
 	private _vehicleCargo = []; 
