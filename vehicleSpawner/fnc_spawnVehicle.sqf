@@ -69,6 +69,9 @@ private _reserve = {
     // Reserve and check the actual footprint without yielding to another request.
     _vehicle = createVehicle [_vehicleData select 0, [0,0,1000], [], 0, "CAN_COLLIDE"];
     if (isNull _vehicle) exitWith {"Could not create the selected vehicle."};
+    // VMF loads the template spares. Suppress ACE Repair's deferred default load.
+    _vehicle setVariable ["ace_repair_editorLoadedWheels", 0];
+    _vehicle setVariable ["ace_repair_editorLoadedTracks", 0];
     _vehicle allowDamage false;
     _vehicle enableSimulationGlobal false;
     _vehicle setDir _spawnDir;
@@ -164,32 +167,6 @@ if (_medicalParams select 1) then {
     _vehicle setVariable ["ace_medical_isMedicalVehicle",true,true];
 };
 
-_aceCargo params [
-    ["_cargoWheels",0,[0]],
-    ["_cargoTracks",0,[0]],
-    ["_cargoSpace",-1,[-1]]
-];
-
-if (_cargoSpace > -1) then {
-    [_vehicle,_cargoSpace] call ace_cargo_fnc_setSpace;
-};
-
-private _loadedCargo = [];
-if (_cargoWheels > 0) then {
-    for "_i" from 1 to _cargoWheels do {
-        _loadedCargo pushBack "ACE_Wheel";
-        //["ACE_Wheel",_vehicle] call ace_cargo_fnc_loadItem;
-    };
-};
-if (_cargoTracks > 0) then {
-    for "_i" from 1 to _cargoTracks do {
-        _loadedCargo pushBack "ACE_Track";
-        //["ACE_Track",_vehicle] call ace_cargo_fnc_loadItem;
-    };
-};
-_vehicle setVariable ["ace_cargo_loaded",_loadedCargo,true];
-
-
 clearWeaponCargoGlobal _vehicle;
 clearMagazineCargoGlobal _vehicle;
 clearItemCargoGlobal _vehicle;
@@ -213,9 +190,41 @@ clearBackpackCargoGlobal _vehicle;
     _x addCuratorEditableObjects [[_vehicle], true];
 } forEach allCurators;
 
-// Mission authors can suspend inside their init callbacks.
-[_vehicle, _vehicleInit] spawn {
-    params ["_vehicle", "_callbacks"];
+// The terminal uses remoteExecCall. Wait only in the scheduled vehicle setup.
+[_vehicle, _vehicleInit, _aceCargo] spawn {
+    params ["_vehicle", "_callbacks", "_aceCargo"];
+    private _useAceCargo = !isNil "ace_cargo_fnc_loadItem";
+    if (_useAceCargo && {!isNull _vehicle} && {getNumber (configOf _vehicle >> "ace_cargo_hasCargo") == 1}) then {
+        private _deadline = diag_tickTime + 3;
+        waitUntil {isNull _vehicle || {_vehicle getVariable ["ace_cargo_initVehicle", false]} || {diag_tickTime >= _deadline}};
+    };
+    if (isNull _vehicle) exitWith {};
+
+    // Keep ACE's manifest and free-space updates together before author callbacks run.
+    isNil {
+        if (!_useAceCargo) exitWith {};
+        _aceCargo params [["_wheels", 0, [0]], ["_tracks", 0, [0]], ["_capacity", -1, [0]]];
+        if (_capacity >= 0) then {
+            [_vehicle, _capacity] call ace_cargo_fnc_setSpace;
+        };
+
+        // A vehicle class can also preload cargo. Replace only its spare parts.
+        {
+            private _class = if (_x isEqualType "") then {_x} else {typeOf _x};
+            if (_class in ["ACE_Wheel", "ACE_Track"]) then {
+                [_x, _vehicle] call ace_cargo_fnc_removeCargoItem;
+            };
+        } forEach +(_vehicle getVariable ["ace_cargo_loaded", []]);
+
+        {
+            _x params ["_part", "_count"];
+            for "_i" from 1 to _count do {
+                if !([_part, _vehicle, true] call ace_cargo_fnc_loadItem) exitWith {};
+            };
+        } forEach [["ACE_Wheel", _wheels], ["ACE_Track", _tracks]];
+        nil
+    };
+
     { _vehicle call _x } forEach _callbacks;
     sleep 0.5;
     if (!isNull _vehicle) then {

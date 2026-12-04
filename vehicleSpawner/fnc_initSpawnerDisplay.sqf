@@ -40,21 +40,37 @@ if (!isNull _spawnPos) then {
 	// Only the server can replace a vehicle. This read-only check provides UI feedback.
 	private _updatePad = {
 		params ["_display", "_pad"];
-		if (isNull _display) exitWith {};
+		if (isNull _display) exitWith {false};
 		private _button = uiNamespace getVariable ["VMF_spawnVehicle_spawnButton", controlNull];
 		private _label = uiNamespace getVariable ["VMF_spawnVehicle_currentVehicle", controlNull];
-		if (isNull _pad) exitWith {_button ctrlEnable false};
+		if (isNull _pad) exitWith {
+			_label ctrlSetStructuredText composeText ["The spawn pad is unavailable"];
+			_button ctrlSetTooltip "The spawn pad is unavailable";
+			_button ctrlEnable false;
+			false
+		};
 		(_pad getVariable ["VMF_spawnerPadState", [objNull, 0]]) params ["_previous", "_revision"];
 		private _near = nearestObjects [_pad, ["LandVehicle","Air","Ship"], 12];
 		private _blocked = _near findIf {_x isNotEqualTo _previous || {crew _x isNotEqualTo []}} >= 0;
 		private _message = "Spawn pad clear";
-		if (_blocked) then {_message = "Clear the occupied or unrelated vehicle from the pad"};
+		if (_blocked) then {
+			private _playerVehicle = _near findIf {(crew _x) findIf {isPlayer _x} >= 0};
+			_message = if (_playerVehicle >= 0) then {
+				private _name = getText (configOf (_near select _playerVehicle) >> "displayName");
+				format ["A player is aboard %1. Clear the spawn pad to continue.", _name]
+			} else {
+				"Clear the occupied or unrelated vehicle from the pad"
+			};
+		};
 		if (!_blocked && {_previous in _near}) then {_message = "The empty vehicle from this pad will be replaced"};
-		_label ctrlSetStructuredText parseText _message;
+		_label ctrlSetStructuredText composeText [_message];
 		_button ctrlSetTooltip _message;
 		_button ctrlEnable !_blocked;
+		private _shownRevision = _display getVariable ["VMF_padRevision", -1];
 		_display setVariable ["VMF_padRevision", _revision];
+		!_blocked && {_revision == _shownRevision}
 	};
+	_display setVariable ["VMF_updateSpawnPad", _updatePad];
 	[_display, _spawnPos] call _updatePad;
 	[{
 		params ["_args", "_handler"];
@@ -193,6 +209,13 @@ private _lbSelChangedEH = _vehicleList ctrlAddEventHandler ["lbSelChanged",{
 
 private _spawnButton = uiNamespace getVariable ["VMF_spawnVehicle_spawnButton",controlNull];
 private _spawnButtonEH = _spawnButton ctrlAddEventHandler ["buttonClick",{
+	params ["_button"];
+	private _display = ctrlParent _button;
+	private _spawnPos = uiNamespace getVariable ["VMF_spawnVehicle_spawnPos", objNull];
+	private _updatePad = _display getVariable ["VMF_updateSpawnPad", {true}];
+	// Check for new occupants and replacements since the last display refresh.
+	if !([_display, _spawnPos] call _updatePad) exitWith {};
+
 	private _vehicleList = uiNamespace getVariable ["VMF_spawnVehicle_vehicleList",controlNull];
 	private _listSelection = lbCurSel _vehicleList;
 	private _vehicleData = (uiNamespace getVariable "VMF_spawnVehicle_vehicleData") select _listSelection;
@@ -224,8 +247,6 @@ private _spawnButtonEH = _spawnButton ctrlAddEventHandler ["buttonClick",{
 	private _selectedCamo = _camoList lbData (lbCurSel _camoList);
 	if (_selectedCamo != "") then {_vehicleTextures = [_selectedCamo, 1]};
 	uiNamespace setVariable ["VMF_spawnVehicle_selectedCamo", _selectedCamo];
-
-	private _spawnPos = uiNamespace getVariable ["VMF_spawnVehicle_spawnPos",objNull];
 
 	if (isNull _spawnPos) then {
 		uiNamespace setVariable ["VMF_spawnVehicle_canSpawn", false];
@@ -472,13 +493,11 @@ private _spawnButtonEH = _spawnButton ctrlAddEventHandler ["buttonClick",{
 		]];
 		uiNamespace setVariable ["VMF_spawnVehicle_eachFrameEH",_eachFrameEH];
 	} else {
-		private _display = uiNamespace getVariable ["VMF_spawnVehicle_display", displayNull];
 		[player, uiNamespace getVariable "VMF_spawnVehicle_terminal", _listSelection,
 			_selectedCamo, [], 0, _display getVariable ["VMF_padRevision", -1]
 		] remoteExecCall ["VMF_fnc_spawnVehicle",2];
 	};
 
-	private _display = uiNamespace getVariable ["VMF_spawnVehicle_display",displayNull];
     _display closeDisplay 1;
 }];
 
