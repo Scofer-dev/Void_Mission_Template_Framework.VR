@@ -38,7 +38,7 @@ if !(missionNamespace getVariable ["VMF_eventModuleRegistered",false]) then {
 		{
 			call VMF_fnc_callEventDialog;
 		}
-	] remoteExec ["zen_custom_modules_fnc_register",[0,-2] select isDedicated];
+	] remoteExec ["zen_custom_modules_fnc_register",[0,-2] select isDedicated,true];
 
 	missionNamespace setVariable ["VMF_eventModuleRegistered",true];
 };
